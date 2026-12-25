@@ -1,0 +1,30 @@
+{
+ "source": "CHIRPS v3.0 daily (sat), June to September 1998 to 2025, mean of cells over Dehradun",
+ "method": "Largest one-day rain of each year, Gumbel by L-moments, 90% range by bootstrap",
+ "storms": [
+  {
+   "years": 2,
+   "mm": 138,
+   "low": 128,
+   "high": 149
+  },
+  {
+   "years": 10,
+   "mm": 191,
+   "low": 170,
+   "high": 214
+  },
+  {
+   "years": 25,
+   "mm": 218,
+   "low": 190,
+   "high": 248
+  },
+  {
+   "years": 100,
+   "mm": 257,
+   "low": 220,
+   "high": 300
+  }
+ ]
+}

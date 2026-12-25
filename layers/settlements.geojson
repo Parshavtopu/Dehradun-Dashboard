@@ -1,0 +1,22 @@
+{
+"type": "FeatureCollection",
+"name": "settlements",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "name": "Rispana Nagar Malin Basti", "above_stream": 5.5, "to_stream": 167, "events": 0, "near": "Sahastradhara Road, about 700 m from DL Road", "near_m": 480 }, "geometry": { "type": "Point", "coordinates": [ 78.0608, 30.3286 ] } },
+{ "type": "Feature", "properties": { "name": "Deepnagar Malin Basti", "above_stream": 0.0, "to_stream": 0, "events": 0, "near": "Sahastradhara Road, about 700 m from DL Road", "near_m": 470 }, "geometry": { "type": "Point", "coordinates": [ 78.0645, 30.3345 ] } },
+{ "type": "Feature", "properties": { "name": "Bindal Pul Basti", "above_stream": 6.4, "to_stream": 243, "events": 1, "near": "New Yamuna Colony, Govindgarh", "near_m": 530 }, "geometry": { "type": "Point", "coordinates": [ 78.0305, 30.3228 ] } },
+{ "type": "Feature", "properties": { "name": "Khurbura Riverbank Slum", "above_stream": 12.8, "to_stream": 150, "events": 2, "near": "New Yamuna Colony, Govindgarh", "near_m": 580 }, "geometry": { "type": "Point", "coordinates": [ 78.0282, 30.3208 ] } },
+{ "type": "Feature", "properties": { "name": "Gandhi Gram Malin Basti", "above_stream": 0.5, "to_stream": 29, "events": 0, "near": "Kanwali Road, MDDA Complex", "near_m": 560 }, "geometry": { "type": "Point", "coordinates": [ 78.0172, 30.3162 ] } },
+{ "type": "Feature", "properties": { "name": "Brahmpuri Slum Cluster", "above_stream": 5.7, "to_stream": 66, "events": 1, "near": "Abul Kalam Azad Road, south of the station", "near_m": 700 }, "geometry": { "type": "Point", "coordinates": [ 78.0262, 30.3082 ] } },
+{ "type": "Feature", "properties": { "name": "Chukkuwala Malin Basti", "above_stream": 14.2, "to_stream": 177, "events": 1, "near": "Astley Hall and Ugrasain Road, near Parade Ground", "near_m": 870 }, "geometry": { "type": "Point", "coordinates": [ 78.0385, 30.3315 ] } },
+{ "type": "Feature", "properties": { "name": "Lakhi Bagh Railway Slum", "above_stream": 8.8, "to_stream": 230, "events": 1, "near": "Railway Station, south side (Abul Kalam Azad Road)", "near_m": 610 }, "geometry": { "type": "Point", "coordinates": [ 78.029, 30.3158 ] } },
+{ "type": "Feature", "properties": { "name": "Dharampur River Crossing Basti", "above_stream": 11.7, "to_stream": 236, "events": 1, "near": "Rispana Bridge, river bed", "near_m": 1020 }, "geometry": { "type": "Point", "coordinates": [ 78.0492, 30.3028 ] } },
+{ "type": "Feature", "properties": { "name": "Chander Nagar Malin Basti", "above_stream": 7.8, "to_stream": 503, "events": 2, "near": "Tyagi Road, near the railway", "near_m": 1450 }, "geometry": { "type": "Point", "coordinates": [ 78.0515, 30.3125 ] } },
+{ "type": "Feature", "properties": { "name": "Majra Transport Basti", "above_stream": 0.0, "to_stream": 0, "events": 1, "near": "Haridwar Bypass near Brahmanwala Chowk", "near_m": 740 }, "geometry": { "type": "Point", "coordinates": [ 78.0055, 30.2935 ] } },
+{ "type": "Feature", "properties": { "name": "Kanwali Road Malin Basti", "above_stream": 7.5, "to_stream": 147, "events": 0, "near": "Kanwali Road, MDDA Complex", "near_m": 1050 }, "geometry": { "type": "Point", "coordinates": [ 78.0078, 30.3182 ] } },
+{ "type": "Feature", "properties": { "name": "Lohia Nagar Slum Pocket", "above_stream": 3.1, "to_stream": 167, "events": 3, "near": "Fields and settlement by ISBT Road, west of Kargi Chowk", "near_m": 110 }, "geometry": { "type": "Point", "coordinates": [ 78.0138, 30.2928 ] } },
+{ "type": "Feature", "properties": { "name": "Bhagat Singh Colony Malin Basti", "above_stream": 16.0, "to_stream": 319, "events": 0, "near": "Sahastradhara Road, about 700 m from DL Road", "near_m": 1150 }, "geometry": { "type": "Point", "coordinates": [ 78.0665, 30.3188 ] } },
+{ "type": "Feature", "properties": { "name": "Tilak Road Lower Basti", "above_stream": 9.1, "to_stream": 238, "events": 1, "near": "New Yamuna Colony, Govindgarh", "near_m": 560 }, "geometry": { "type": "Point", "coordinates": [ 78.0315, 30.3235 ] } }
+]
+}

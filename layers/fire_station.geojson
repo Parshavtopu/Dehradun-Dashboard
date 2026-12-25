@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "fire_station",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "name": "Chief Fire Station" }, "geometry": { "type": "Point", "coordinates": [ 78.040278, 30.318889 ] } }
+]
+}

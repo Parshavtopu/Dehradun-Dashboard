@@ -665,7 +665,7 @@
 
         // 1-Click Launch Dashboard
         document.getElementById('btn-launch-dashboard')?.addEventListener('click', () => {
-            window.open('index.html', '_blank');
+            window.open('classic.html', '_blank');
         });
 
         // 1-Click Share Link
