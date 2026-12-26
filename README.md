@@ -24,6 +24,7 @@ A static site (no build step) published with GitHub Pages: https://parshavtopu.g
 ## Flood test
 `tools/flood.c` is the solver, compiled with `sh tools/build_solver.sh`. `node --test tests/flood.test.js` checks it against known answers. It is a simplified 2D model, not HEC-RAS; inputs for a real HEC-RAS model are in `layers/dehradun_hecras_inputs.zip`.
 
+`python tools/export_layers.py "<paper work folder>" "<output folder>"` writes every layer as GeoTIFF and GeoPackage with a source list.
 `python tools/import_hecras.py "Depth (Max).tif" "storm, version"` adds a HEC-RAS depth map to the site.
 
 Design rules are in `DESIGN.md`.
