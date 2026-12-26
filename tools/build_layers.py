@@ -133,15 +133,15 @@ def picture(name, arr, tr, valid, breaks, colours, labels, res, **meta):
     return dict(file=name + '.png', bounds=[round(x, 7) for x in bb], classes=[dict(c=c_, label=l, km2=a) for c_, l, a in zip(colours, labels, km)], **meta)
 P = {}
 P['frequency'] = picture('frequency', fq, FQ.transform, fq < 255, [1, 3, 4, 6, 99], [None, '#ffe29a', '#fdae4b', '#e0600f', '#8a1c06'],
-    ['No signal', '1 to 2 of 8 rain events', '3 of 8', '4 to 5 of 8', '6 to 8 of 8'], 10)
+    ['No signal', '1 to 2', '3', '4 to 5', '6 to 8'], 10)
 P['height'] = picture('height', S['HAND'], T, CITY0, [1, 3, 6, 12, 9e9], ['#08306b', '#2f78b7', '#7fb8da', '#c6dcec', '#eef3f7'],
     ['Less than 1 m', '1 to 3 m', '3 to 6 m', '6 to 12 m', 'More than 12 m'], 15)
 P['gather'] = picture('gather', S['TWI'], T, CITY0, list(np.round(np.percentile(S['TWI'][CITY0], [20, 40, 60, 80]), 1)) + [9e9],
-    ['#eaf4f1', '#bfe0d8', '#7fc1b5', '#378f86', '#0a5550'], ['Lowest fifth of the city', '', 'Middle', '', 'Highest fifth of the city'], 15)
+    ['#eaf4f1', '#bfe0d8', '#7fc1b5', '#378f86', '#0a5550'], ['Lowest 20%', '20 to 40%', '40 to 60%', '60 to 80%', 'Highest 20%'], 15)
 P['elevation'] = picture('elevation', S['Elevation'], T, CITY0, [620, 660, 720, 800, 9e9], ['#f3eadb', '#dcc49c', '#bb955f', '#8c6335', '#54371a'],
     ['Below 620 m', '620 to 660 m', '660 to 720 m', '720 to 800 m', 'Above 800 m'], 15)
 P['slope'] = picture('slope', S['Slope'], T, CITY0, [2, 5, 10, 20, 99], ['#f4eef7', '#d6bfe0', '#ae86c2', '#7d4a9c', '#451a63'],
-    ['Flat, under 2°', '2 to 5°', '5 to 10°', '10 to 20°', 'Over 20°'], 15)
+    ['Under 2°', '2 to 5°', '5 to 10°', '10 to 20°', 'Over 20°'], 15)
 P['buildings_share'] = picture('buildings_share', S['BuildingCover'], T, CITY0, [.05, .2, .4, .6, 9], ['#f3f3f3', '#d0d3d8', '#9ba3ae', '#5f6b7a', '#252f3d'],
     ['Under 5%', '5 to 20%', '20 to 40%', '40 to 60%', 'Over 60%'], 15)
 LCR = rasterio.open(os.path.join(G, 'LC_class.tif')); lc = LCR.read(1)
@@ -343,7 +343,7 @@ if len(sys.argv) > 2:
     bed = (S['HAND'] < 1) & (S['DistRiver'] < 30) | (lcx == 80)
     k = np.full(lcx.shape, 4, 'u1'); k[(bc >= .3) | (lcx == 50)] = 3; k[(k == 4) & (sp <= 6)] = 2; k[(k == 2) & (bc < .1) & (sp <= 3)] = 1; k[bed] = 5
     P['recharge'] = picture('recharge', k, T, CITY0, None, ['#12805c', '#8fcf9f', '#d9d4e6', '#b08a5e', '#2f78d0'],
-        ['Open and nearly flat: look here first', 'Open but sloping, or partly built', 'Built up: use roofs and recharge wells', 'Open but steep: slow the water, do not pond it', 'River strip: keep clear'], 15)
+        ['Open, slope up to 3°', 'Open or partly built, slope up to 6°', 'Built-up', 'Open, slope over 6°', 'River strip'], 15)
     json.dump(P, open(o('rasters.json'), 'w'), indent=1)
 
     # parks and grounds
@@ -365,7 +365,7 @@ if len(sys.argv) > 2:
             near=R100.name[n], near_m=int(round(dd[n], -1)), ward=ward, lon=round(qq.x, 6), lat=round(qq.y, 6)))
     pg = gpd.GeoDataFrame(rows, geometry=[x.geometry for x in keep], crs=UTM); pg['score'] = np.minimum(pg.hold, pg.arrives)
     pg['holder'] = [h_ if isinstance(h_, str) else '' for h_ in pg.holder]; pg['name'] = [n if isinstance(n, str) else f'{k_}, ward {w_}' if w_ else k_ for n, k_, w_ in zip(pg.name, pg.kind, pg.ward)]
-    pg = pg.sort_values('score', ascending=False).drop(columns='score'); pg['name'] = [f'{n} ({k_ + 1})' if t_ > 1 else n for n, k_, t_ in zip(pg.name, pg.groupby('name').cumcount(), pg.groupby('name').name.transform('size'))]; save(pg, 'parks', 1); print(len(pg), pg.ha.sum(), pg.drop(columns='geometry').head(25).to_string())
+    pg = pg[~pg.name.str.contains('pool', case=False)].sort_values('score', ascending=False).drop(columns='score'); pg['name'] = [f'{n}, ward {w_}' if n in ('Park', 'Playground') and w_ else n for n, w_ in zip(pg.name, pg.ward)]; pg['name'] = [f'{n} ({k_ + 1})' if t_ > 1 else n for n, k_, t_ in zip(pg.name, pg.groupby('name').cumcount(), pg.groupby('name').name.transform('size'))]; save(pg, 'parks', 1); print(len(pg), pg.ha.sum(), pg.drop(columns='geometry').head(25).to_string())
 
     # overhead tanks
     wt = ov('infrastructure'); wt = wt[wt['class'].isin(['water_tower', 'storage_tank']) & wt.within(city)].copy(); wt['geometry'] = wt.centroid

@@ -3,36 +3,36 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dehradun water planning: decision support for IUWM</title>
-<meta name="description" content="Decision support for Integrated Urban Water Management in Dehradun: waterlogging, recharge, roof rain, parks that soak storms, and a 3D flood test.">
+<meta name="description" content="Decision support for Integrated Urban Water Management in Dehradun: waterlogging, recharge, rooftop rainwater, park storage and a 3D flood simulation.">
 <link rel="icon" href="favicon.svg"><link rel="stylesheet" href="vendor/maplibre-gl.css"><link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 <div class="app" id="app">
   <header class="top">
-    <a class="brand" href="index.html" title="Back to the start page"><img src="favicon.svg" width="28" height="28" alt=""><span>Dehradun<span class="long"> water planning</span></span></a>
-    <div class="tabs" role="tablist" aria-label="Main questions">
-      <button role="tab" data-tab="water" aria-controls="panel">Waterlogging</button>
-      <button role="tab" data-tab="homes" aria-controls="panel">Settlements</button>
-      <button role="tab" data-tab="save" aria-controls="panel">Save water</button>
-      <button role="tab" data-tab="flood" aria-controls="panel">Flood test</button>
-      <button role="tab" data-tab="list" aria-controls="panel">My list <span class="count" id="count">0</span></button>
-    </div>
+    <a class="brand" href="index.html"><img src="favicon.svg" width="32" height="32" alt=""><span><b>Dehradun water planning</b><small>Decision support system, IUWM</small></span></a>
     <div class="right">
-      <button class="btn" id="tourBtn">How to use</button>
-      <a class="btn round" id="infoBtn" href="sources.html" aria-label="About the data: sources of every map layer" title="About the data">i</a>
+      <button class="btn quiet" id="tourBtn" data-ic="help"><span class="long">Tour</span></button>
+      <a class="btn quiet" id="infoBtn" href="sources.html" data-ic="info"><span class="long">Data sources</span></a>
     </div>
   </header>
+  <nav class="tabs" role="tablist" aria-label="Sections" aria-orientation="vertical">
+    <button role="tab" data-tab="water" data-ic="drop" aria-controls="panel"><span>Waterlogging</span></button>
+    <button role="tab" data-tab="homes" data-ic="homes" aria-controls="panel"><span>Settlements</span></button>
+    <button role="tab" data-tab="save" data-ic="rain" aria-controls="panel"><span>Rainwater</span></button>
+    <button role="tab" data-tab="flood" data-ic="wave" aria-controls="panel"><span>Flood</span></button>
+    <button role="tab" data-tab="list" data-ic="save" aria-controls="panel"><span>Saved</span><span class="count" id="count">0</span></button>
+  </nav>
   <main class="stage">
     <div id="map" aria-label="Map of Dehradun"></div>
-    <div class="float maptools"><button class="btn" id="layersBtn" aria-expanded="false" aria-controls="drawer">Map layers</button><button class="btn" id="satBtn" aria-pressed="false">Satellite</button><button class="btn" id="homeBtn">Whole city</button></div>
-    <section class="float drawer" id="drawer" hidden aria-label="Map layers"></section>
+    <div class="float maptools"><button class="btn" id="layersBtn" data-ic="layers" aria-expanded="false" aria-controls="drawer">Layers</button><button class="btn" id="satBtn" data-ic="sat" aria-pressed="false">Satellite</button><button class="btn" id="homeBtn" data-ic="fit">City</button></div>
+    <section class="float drawer" id="drawer" hidden aria-label="Layers"></section>
     <section class="float legend" id="legend" aria-label="Map key"></section>
-    <section class="float progress" id="progress" hidden aria-live="polite"><b id="pText">Calculating</b><progress id="pBar" max="1" value="0"></progress><button class="btn" id="pStop" style="margin-top:12px">Stop</button></section>
-    <section class="float player" id="player" hidden aria-label="Flood test player">
+    <section class="float progress" id="progress" hidden aria-live="polite"><b id="pText">Simulating</b><progress id="pBar" max="1" value="0"></progress><button class="btn" id="pStop" style="margin-top:12px">Stop</button></section>
+    <section class="float player" id="player" hidden aria-label="Simulation player">
       <button class="btn main play" id="play" aria-label="Play"></button>
-      <div class="stats"><div class="clock"><span>Time since rain began</span><b id="sT">0 h 00 min</b></div><div><span>Land under water</span><b id="sA"></b></div><div><span>Deepest water</span><b id="sD"></b></div><div><span>Buildings in water over 30 cm</span><b id="sB"></b></div>
-        <div class="seg" role="group" aria-label="What to show"><button id="vNow" aria-pressed="true">Water now</button><button id="vMax" aria-pressed="false">Deepest</button></div></div>
-      <div class="time"><svg id="chart" viewBox="0 0 1000 54" preserveAspectRatio="none" aria-hidden="true"></svg><input type="range" id="scrub" min="0" max="1" step="any" value="0" aria-label="Time in the storm"><div class="ends"><span>Blue bars: rain. Line: land under water.</span><span id="tEnd"></span></div></div>
+      <div class="stats"><div class="clock"><span>Time</span><b id="sT">0 h 00 min</b></div><div><span>Flooded area</span><b id="sA"></b></div><div><span>Maximum depth</span><b id="sD"></b></div><div><span>Buildings over 0.3 m</span><b id="sB"></b></div>
+        <div class="seg" role="group" aria-label="What to show"><button id="vNow" aria-pressed="true">Current</button><button id="vMax" aria-pressed="false">Maximum</button></div></div>
+      <div class="time"><svg id="chart" viewBox="0 0 1000 54" preserveAspectRatio="none" aria-hidden="true"></svg><input type="range" id="scrub" min="0" max="1" step="any" value="0" aria-label="Time in the storm"><div class="ends"><span class="keys"><i class="r"></i>Rainfall<i class="a"></i>Flooded area</span><span id="tEnd"></span></div></div>
     </section>
   </main>
   <aside class="panel" id="panel" role="tabpanel" tabindex="-1"></aside>

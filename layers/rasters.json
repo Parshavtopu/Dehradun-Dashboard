@@ -15,22 +15,22 @@
    },
    {
     "c": "#ffe29a",
-    "label": "1 to 2 of 8 rain events",
+    "label": "1 to 2",
     "km2": 12.04
    },
    {
     "c": "#fdae4b",
-    "label": "3 of 8",
+    "label": "3",
     "km2": 1.15
    },
    {
     "c": "#e0600f",
-    "label": "4 to 5 of 8",
+    "label": "4 to 5",
     "km2": 0.66
    },
    {
     "c": "#8a1c06",
-    "label": "6 to 8 of 8",
+    "label": "6 to 8",
     "km2": 0.18
    }
   ]
@@ -82,27 +82,27 @@
   "classes": [
    {
     "c": "#eaf4f1",
-    "label": "Lowest fifth of the city",
+    "label": "Lowest 20%",
     "km2": 13.04
    },
    {
     "c": "#bfe0d8",
-    "label": "",
+    "label": "20 to 40%",
     "km2": 16.41
    },
    {
     "c": "#7fc1b5",
-    "label": "Middle",
+    "label": "40 to 60%",
     "km2": 12.21
    },
    {
     "c": "#378f86",
-    "label": "",
+    "label": "60 to 80%",
     "km2": 14.85
    },
    {
     "c": "#0a5550",
-    "label": "Highest fifth of the city",
+    "label": "Highest 20%",
     "km2": 14.13
    }
   ]
@@ -154,7 +154,7 @@
   "classes": [
    {
     "c": "#f4eef7",
-    "label": "Flat, under 2\u00b0",
+    "label": "Under 2\u00b0",
     "km2": 27.26
    },
    {
@@ -272,27 +272,27 @@
   "classes": [
    {
     "c": "#12805c",
-    "label": "Open and nearly flat: look here first",
+    "label": "Open, slope up to 3\u00b0",
     "km2": 8.5
    },
    {
     "c": "#8fcf9f",
-    "label": "Open but sloping, or partly built",
+    "label": "Open or partly built, slope up to 6\u00b0",
     "km2": 9.26
    },
    {
     "c": "#d9d4e6",
-    "label": "Built up: use roofs and recharge wells",
+    "label": "Built-up",
     "km2": 41.58
    },
    {
     "c": "#b08a5e",
-    "label": "Open but steep: slow the water, do not pond it",
+    "label": "Open, slope over 6\u00b0",
     "km2": 6.0
    },
    {
     "c": "#2f78d0",
-    "label": "River strip: keep clear",
+    "label": "River strip",
     "km2": 5.3
    }
   ]

@@ -4,18 +4,19 @@
 
 **Who reads it:** people who are not GIS users, often on an office laptop, sometimes on a phone.
 
-**One idea:** open on questions, not layers. Each tab answers one question. The map is evidence beside the answer.
+**One idea:** the panel reads like a data sheet. Title, source line, key figures, ranked values. The map shows the same values.
 
 ## Rules
-- One main action per view. Extra settings stay closed until asked for.
-- Plain words: "height above the nearest stream", not HAND. The technical name is given once, on the data page.
-- Every result carries its limit next to it, in the same panel.
+- Labels name the data. No advice, instructions or persuasion in the interface: "Open, slope up to 3°", not "look here first".
+- Every value has a unit. Lists align values on the right and show a bar for comparison.
+- Method, accuracy and limits sit in one "Method and limits" drop-down per panel. They are never removed.
 - Strong colour belongs to data. The interface stays navy, white and grey.
 - No sample or invented figures. A gap is written as a gap.
-- Text is 14 px or larger, controls 44 px high (map key and view buttons 36 to 40 px). Meaning never rests on colour alone.
+- Text is 13 px or larger (12 px in the section bar), main controls 44 px high. Meaning never rests on colour alone.
+- One icon set: 24 px grid, line only.
 
 ## Colour (tokens in `css/app.css`)
-| Token | Light | Flood test (dark) | Use |
+| Token | Light | Flood simulation (dark) | Use |
 |---|---|---|---|
 | ground | `#eef2f6` | `#0c1524` | page and empty map |
 | surface | `#ffffff` | `#14213a` | panels |
@@ -33,9 +34,9 @@ Data scales go from light to dark so they read in greyscale and with colour-blin
 Noto Sans, one family, weights 400, 600 and 700. It covers Hindi in the same design, so a Hindi version can follow. Headings 22 px in panels, body 16 px, notes 14 to 15 px.
 
 ## Layout
-- Laptop: 400 px question panel on the left, map on the right. The flood player sits along the bottom of the map.
+- Laptop: 92 px section bar, 404 px panel, then the map. Layers open from the map toolbar. The simulation player sits along the bottom of the map.
 - Phone: map on top, panel below, tabs along the bottom edge.
-- The flood test turns dark so that water is the brightest thing on screen, as in the reference video.
+- The flood simulation turns dark so that water is the brightest thing on screen, as in the reference video.
 
 ## Motion
 Only answers to an action: flying to a place, playing the flood, moving between tutorial steps. Respects "reduce motion".
