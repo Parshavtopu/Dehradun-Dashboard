@@ -29,19 +29,22 @@
 
   /* ------------------------------------------------------------ map */
   var esri = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
-  function carto(k) { return ['a', 'b', 'c'].map(function (s) { return 'https://' + s + '.basemaps.cartocdn.com/' + k + '/{z}/{x}/{y}@2x.png'; }); }
+  var KEY = String(window.CARTO_KEY || '').trim();      // from js/map-key.js; without it the street map is OpenStreetMap's
+  function carto(k) { return ['a', 'b', 'c'].map(function (s) { return 'https://' + s + '.basemaps.cartocdn.com/' + k + '/{z}/{x}/{y}@2x.png?key=' + encodeURIComponent(KEY); }); }
+  var CREDIT = '© OpenStreetMap contributors' + (KEY ? ' © CARTO' : '');
   function startMap() {
     maplibregl.addProtocol('pmtiles', new pmtiles.Protocol().tile);
-    var here = new URL('.', location.href).href, osm = '© OpenStreetMap contributors © CARTO';
+    var here = new URL('.', location.href).href, osm = CREDIT, streets = function (k) { return KEY ? raster(carto(k), osm) : raster('https://tile.openstreetmap.org/{z}/{x}/{y}.png', osm); };
     var raster = function (t, a, z) { return { type: 'raster', tiles: [].concat(t), tileSize: 256, attribution: a, maxzoom: z || 19 }; };
-    var src = { light: raster(carto('light_all'), osm), dark: raster(carto('dark_all'), osm), sat: raster(esri, 'Imagery © Esri, Maxar, Earthstar Geographics', 18),
+    var src = { light: streets('light_all'), dark: streets('dark_all'), sat: raster(esri, 'Imagery © Esri, Maxar, Earthstar Geographics', 18),
       dem: { type: 'raster-dem', tiles: [here + L + 'terrain/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, minzoom: 9, maxzoom: 12, bounds: [77.88, 30.2, 78.22, 30.5] },
       buildings: { type: 'vector', url: 'pmtiles://' + here + L + 'buildings.pmtiles', attribution: 'Buildings: Google Open Buildings V3' },
       city: { type: 'geojson', data: D.city }, outside: { type: 'geojson', data: L + 'outside.geojson' }, streams: { type: 'geojson', data: L + 'streams.geojson' }, areas: { type: 'geojson', data: D.areas }, homes: { type: 'geojson', data: D.homes }, parks: { type: 'geojson', data: D.parks } };
-    var ly = [{ id: 'bg', type: 'background', paint: { 'background-color': '#eef2f6' } }, { id: 'light', type: 'raster', source: 'light' }, { id: 'dark', type: 'raster', source: 'dark', layout: { visibility: 'none' } }, { id: 'sat', type: 'raster', source: 'sat', layout: { visibility: 'none' } },
+    var names = [], ly = [{ id: 'bg', type: 'background', paint: { 'background-color': '#eef2f6' } }, { id: 'light', type: 'raster', source: 'light', paint: KEY ? {} : { 'raster-saturation': -0.75, 'raster-contrast': -0.15, 'raster-brightness-min': 0.12 } }, { id: 'dark', type: 'raster', source: 'dark', layout: { visibility: 'none' }, paint: KEY ? {} : { 'raster-saturation': -1, 'raster-brightness-min': 0.72, 'raster-brightness-max': 0.07, 'raster-opacity': 0.75 } }, { id: 'sat', type: 'raster', source: 'sat', layout: { visibility: 'none' } },
       { id: 'relief', type: 'hillshade', source: 'dem', paint: { 'hillshade-exaggeration': 0.35, 'hillshade-shadow-color': '#3b4a63', 'hillshade-highlight-color': '#ffffff' } }];
+    if (KEY) ['light', 'dark'].forEach(function (k) { src[k + 'names'] = raster(carto(k + '_only_labels'), osm); names.push({ id: k + 'names', type: 'raster', source: k + 'names', layout: { visibility: 'none' } }); });      // place names over the terrain map
     Object.keys(D.rasters).forEach(function (k) { var b = D.rasters[k].bounds; src['p_' + k] = { type: 'image', url: L + D.rasters[k].file, coordinates: [[b[0], b[3]], [b[2], b[3]], [b[2], b[1]], [b[0], b[1]]] }; ly.push({ id: 'p_' + k, type: 'raster', source: 'p_' + k, layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.7, 'raster-resampling': 'nearest', 'raster-fade-duration': 0 } }); });
-    ly.push({ id: 'bldflat', type: 'fill', source: 'buildings', 'source-layer': 'buildings', minzoom: 14, paint: { 'fill-color': '#7c889a', 'fill-opacity': 0.45 } },
+    ly.push.apply(ly, names); ly.push({ id: 'bldflat', type: 'fill', source: 'buildings', 'source-layer': 'buildings', minzoom: 14, paint: { 'fill-color': '#7c889a', 'fill-opacity': 0.45 } },
       { id: 'streams', type: 'line', source: 'streams', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#2f78d0', 'line-width': ['interpolate', ['linear'], ['zoom'], 11, ['*', 0.35, ['-', ['get', 'order'], 2]], 16, ['*', 1.3, ['-', ['get', 'order'], 2]]] } },
       { id: 'outside', type: 'fill', source: 'outside', paint: { 'fill-color': '#eef2f6', 'fill-opacity': 0.6 } },
       { id: 'city', type: 'line', source: 'city', paint: { 'line-color': '#12233d', 'line-width': 2 } },
@@ -84,7 +87,7 @@
     map.setPaintProperty('bg', 'background-color', flood ? '#0c1524' : '#eef2f6'); map.setPaintProperty('outside', 'fill-color', flood ? '#0a1220' : '#eef2f6');
     map.setPaintProperty('city', 'line-color', S.base === 'sat' || flood ? '#ffffff' : '#12233d'); map.setPaintProperty('relief', 'hillshade-exaggeration', flood ? 0.5 : 0.35);
     map.setPaintProperty('relief', 'hillshade-highlight-color', flood ? '#41587f' : '#ffffff'); map.setPaintProperty('relief', 'hillshade-shadow-color', flood ? '#000000' : '#3b4a63'); map.setPaintProperty('relief', 'hillshade-accent-color', flood ? '#0c1524' : '#5a6b84');
-    show('light', S.base === 'street' && !flood); show('dark', S.base === 'street' && flood); show('sat', S.base === 'sat'); show('relief', S.base !== 'sat');
+    show('light', S.base === 'street' && !flood); show('dark', S.base === 'street' && flood); show('sat', S.base === 'sat'); show('lightnames', S.base === 'relief' && !flood); show('darknames', S.base === 'relief' && flood); show('relief', S.base !== 'sat');
     var parks = !flood && (S.on.parks || S.tab === 'save' && S.part === 'parks'); show('parks', parks); show('parkfill', parks);
     PICTURES.forEach(function (p) { show('p_' + p[0], !flood && picture() === p[0]); });
     show('streams', S.on.streams && !(flood && S.sim)); show('areas', S.on.areas && !flood); show('areafill', S.on.areas && !flood);
@@ -193,7 +196,7 @@
       x.fillText('Dehradun: ' + (flood ? S.sim ? 'simulated water depth' : 'flood simulation' : r ? PICTURES.find(function (q) { return q[0] === picture(); })[1].toLowerCase() : { parks: 'storm storage in parks', roofs: 'rooftop rainwater' }[view()] || 'map'), 16 * k, y0);
       var mpp = 40075016.686 * Math.cos(map.getCenter().lat * rad) / (512 * Math.pow(2, map.getZoom())), nice = [50, 100, 200, 500, 1000, 2000, 5000].filter(function (m) { return m / mpp <= 130; }).pop() || 50, len = nice / mpp * k; if (map.getPitch() < 5) { x.fillRect(W - 16 * k - len, y0 + 6 * k, len, 3 * k); x.font = 12 * k + 'px "Noto Sans", sans-serif'; x.textAlign = 'right'; x.fillText(dist(nice).replace('.0', ''), W - 16 * k, y0 - 5 * k); x.textAlign = 'left'; }
       x.font = 13 * k + 'px "Noto Sans", sans-serif'; key.forEach(function (q, i) { var X = spots[i][0], Y = y0 + 28 * k + spots[i][1]; x.fillStyle = q[0]; x.fillRect(X, Y - 6 * k, 16 * k, 12 * k); x.strokeStyle = '#9aa7b8'; x.lineWidth = k * 0.7; x.strokeRect(X, Y - 6 * k, 16 * k, 12 * k); x.fillStyle = '#12233d'; x.fillText(q[1], X + 22 * k, Y); });
-      x.fillStyle = '#4a5b73'; x.font = 11 * k + 'px "Noto Sans", sans-serif'; x.fillText('Base map: ' + (S.base === 'sat' ? 'Imagery © Esri, Maxar, Earthstar Geographics' : S.base === 'street' ? '© OpenStreetMap contributors © CARTO' : 'SRTM relief') + '. Layer sources: see Data sources.', 16 * k, out.height - 16 * k);
+      x.fillStyle = '#4a5b73'; x.font = 11 * k + 'px "Noto Sans", sans-serif'; x.fillText('Base map: ' + (S.base === 'sat' ? 'Imagery © Esri, Maxar, Earthstar Geographics' : S.base === 'street' ? CREDIT : 'SRTM relief' + (KEY ? ', names ' + CREDIT : '')) + '. Layer sources: see Data sources.', 16 * k, out.height - 16 * k);
       out.toBlob(function (b) { var u = URL.createObjectURL(b), a = el('a', { href: u, download: 'dehradun-' + (flood ? 'water-depth' : r ? picture() : view()) + '.png' }); document.body.append(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000); }, 'image/png');
     }); map.triggerRepaint();
   }
