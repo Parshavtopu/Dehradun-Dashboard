@@ -21,6 +21,9 @@ A static site (no build step) published with GitHub Pages: https://parshavtopu.g
 `python tools/build_layers.py "<paper work folder>" <folder>` clips and converts the December 2026 research files into `layers/`.
 `python tools/chirps_storms.py` reads CHIRPS daily rain and writes `layers/storms.json`.
 
+## Street map
+`js/map-key.js` holds the CARTO basemap key ([free for research](https://carto.com/basemaps/apikey/)). Limit the key to the site's host in CARTO's dashboard. The key works only on that host, so a local copy shows no street map unless the key is emptied; then OpenStreetMap tiles are used.
+
 ## Flood simulation
 `tools/flood.c` is the solver, compiled with `sh tools/build_solver.sh`. `node --test tests/flood.test.js` checks it against known answers. `python tools/drain_network.py` turns the mapped drains into a one-way network (`layers/drain_network.json`) and adds figures to each ward; run it after the other layer tools. `js/flow-lines.js` draws the moving lines. It is a simplified 2D model, not HEC-RAS; inputs for a real HEC-RAS model are in `layers/dehradun_hecras_inputs.zip`.
 

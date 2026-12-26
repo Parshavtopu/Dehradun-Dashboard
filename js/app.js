@@ -52,11 +52,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 maxZoom: 18,
                 attribution: 'Tiles © Esri'
             }),
-            'carto-light': L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+            'carto-light': L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png?key=' + (window.CARTO_KEY || ''), {
                 maxZoom: 19,
                 attribution: '© CartoDB Positron'
             }),
-            'carto-dark': L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            'carto-dark': L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=' + (window.CARTO_KEY || ''), {
                 maxZoom: 19,
                 attribution: '© CartoDB Dark Matter'
             }),
