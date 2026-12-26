@@ -9,7 +9,7 @@
 <main class="doc guide">
   <div class="topbar noprint"><a class="btn" href="dashboard.html#flood">‹ Back to the map</a><b>HEC-RAS steps</b></div>
   <h1>Run a 2D HEC-RAS model of Dehradun on your computer</h1>
-  <p>The flood test on this site is a simplified model. HEC-RAS is the free program of the US Army Corps of Engineers that engineers use for river floods. It runs only on a Windows computer, not in a browser. These steps build the model from files prepared for the city, and then show its result on this site.</p>
+  <p>The flood simulation on this site is a simplified model. HEC-RAS is the free program of the US Army Corps of Engineers that engineers use for river floods. It runs only on a Windows computer, not in a browser. These steps build the model from files prepared for the city, and then show its result on this site.</p>
   <p class="note">These steps follow the HEC-RAS manuals. They have not yet been run from start to end for Dehradun, so note any step where your screen looks different. Menu names can change a little between versions.</p>
   <h2>What you need</h2>
   <ul class="b">
@@ -85,7 +85,7 @@
     <li><b>Add it to the site.</b> Find the .tif whose name starts with <code>Depth (Max)</code>. Install Python, open a command window in the website folder and run this with your own file name:
       <pre>pip install rasterio numpy pillow
 python tools/import_hecras.py "C:\RAS\Dehradun\T2\Depth (Max).tif" "Once in 2 years, 138 mm, HEC-RAS 7.0.2"</pre></li>
-    <li><b>Look at it.</b> Open the dashboard, then <b>Map layers</b>, and choose <b>HEC-RAS flood depth</b>. Upload the changed <code>layers</code> folder to GitHub to publish it.</li>
+    <li><b>Look at it.</b> Open the dashboard, then <b>Layers</b>, and choose <b>HEC-RAS flood depth</b>. Upload the changed <code>layers</code> folder to GitHub to publish it.</li>
   </ol>
 
   <h2>Limits to state in the thesis</h2>

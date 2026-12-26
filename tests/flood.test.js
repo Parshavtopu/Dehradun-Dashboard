@@ -27,6 +27,14 @@ test('steady rain on a plane matches the kinematic wave answer', async () => {
   f.x.add_edge(36 + 34, S); while (f.t < 3 * 3600) f.step(i, [], 10);
   const want = Math.pow(n * i * 17 * 30 / Math.sqrt(S), .6), got = f.h[36 + 17]; assert.ok(Math.abs(got / want - 1) < .05, got + ' vs ' + want);
 });
+test('storm drains keep the water volume and run at the Manning rate', async () => {
+  const S = .01, side = .6, f = await C.create(WASM, box(3, 42, 30, () => 10, .05, false)), links = [], N = 40;
+  for (let c = 1; c < N; c++) links.push(42 + c, 43 + c, S);
+  const net = C.drains(f, links, 30, side), sum = () => f.h.reduce((t, x) => t + x, 0) * 900, W = .5 * 900; f.h[43] = .5;
+  for (let k = 0; k < 60; k++) net.step(5);
+  assert.ok(Math.abs(sum() / W - 1) < 1e-4, 'volume ' + sum() + ' of ' + W); assert.ok(f.h[42 + N] > 0 || f.h[60] > 0, 'water moved on');
+  const want = side * side * Math.pow(side * side / (3 * side), 2 / 3) * Math.sqrt(S) / .018; assert.ok(Math.abs(net.Q[0] / want - 1) < .01, net.Q[0] + ' vs ' + want);
+});
 test('storm adds up to the chosen rain', () => {
   let s = 0; for (let t = 0; t < 6 * 3600; t++) s += C.stormRate(t + .5, 121, 6) / 3600; assert.ok(Math.abs(s - 121) < .01);
 });

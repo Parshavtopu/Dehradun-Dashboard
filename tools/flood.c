@@ -13,6 +13,7 @@ static float *qx = qxa, *qy = qya, *nx = qxb, *ny = qyb;
 static int R, W, lo[4096], hi[4096]; static float dx;
 static int eN, eI[20000]; static float eS[20000]; static double inV, outV;
 X(z_ptr) float *z_ptr(void) { return z; }   X(h_ptr) float *h_ptr(void) { return h; }
+X(qx_ptr) float *qx_ptr(void) { return qx; } X(qy_ptr) float *qy_ptr(void) { return qy; }   /* flow through the right and lower cell sides, m2/s; swaps every step */
 X(n_ptr) float *n_ptr(void) { return n; }   X(on_ptr) float *on_ptr(void) { return on; }
 X(hmax_ptr) float *hmax_ptr(void) { return hx; } X(vmax_ptr) float *vmax_ptr(void) { return vx; }
 X(in_vol) double in_vol(void) { return inV; } X(out_vol) double out_vol(void) { return outV; }

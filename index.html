@@ -3,50 +3,42 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dehradun water planning: decision support for IUWM</title>
-<meta name="description" content="A decision support system for Integrated Urban Water Management in Dehradun: groundwater recharge, rainwater harvesting, parks that soak heavy rain, and flooding.">
+<meta name="description" content="Decision support system for Integrated Urban Water Management in Dehradun: waterlogging, recharge, rainwater harvesting and flood storage.">
 <link rel="icon" href="favicon.svg"><link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 <main class="start">
   <section class="hero">
-    <img src="layers/start.jpg" alt="3D view of buildings beside the Rispana river in Dehradun during a flood test. Water is blue and buildings standing in it are orange." fetchpriority="high">
+    <img src="layers/start.jpg" alt="3D view of buildings beside the Rispana river in Dehradun in a flood simulation. Water is blue and buildings standing in it are orange." fetchpriority="high">
     <div class="say">
-      <h1>Put Dehradun’s rain to better use</h1>
-      <p>A decision support system for Integrated Urban Water Management (IUWM). See where rain can refill the groundwater, be collected from roofs, or be held in parks during heavy rain and flash floods.</p>
-      <div class="go"><a class="btn main" href="dashboard.html">Open the dashboard</a><a class="btn" href="dashboard.html#tour">Show me how to use it</a></div>
-      <p class="under">No login or password is needed.</p>
+      <small>Decision support system for Integrated Urban Water Management</small>
+      <h1>Dehradun water planning</h1>
+      <p>Waterlogging, groundwater recharge, rainwater harvesting and flood storage, mapped for the city.</p>
+      <div class="go"><a class="btn main" href="dashboard.html">Open dashboard</a><a class="btn" href="dashboard.html#tour">Quick tour</a></div>
     </div>
   </section>
+  <nav class="mods" aria-label="Sections">
+    <a href="dashboard.html#water"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3z"/></svg><b>Waterlogging</b><span>12 built-up areas, 8 rain events</span></a>
+    <a href="dashboard.html#homes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l6-5 6 5v8H3zM15 9.5l2-1.5 4 3.5V19h-6M7.5 19v-4h3v4"/></svg><b>Settlements</b><span>108 slum settlements, height above stream</span></a>
+    <a href="dashboard.html#save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 6.5 4.3 4.3 0 0 1 17.5 15M8 18l-1 3M12.5 17l-1 3M17 18l-1 3"/></svg><b>Rainwater</b><span>Park storage, recharge screening, rooftop volume</span></a>
+    <a href="dashboard.html#flood"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8c2.5-2.5 4.5-2.5 7 0s4.500 2.500 7 0 4-2.300 6-.5M2 13c2.500-2.500 4.500-2.500 7 0s4.500 2.500 7 0 4-2.300 6-.5M2 18c2.500-2.500 4.500-2.500 7 0s4.500 2.500 7 0 4-2.300 6-.5"/></svg><b>Flood simulation</b><span>2D depth on 3D buildings, five storm options</span></a>
+    <a href="dashboard.html#list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.500L6 21z"/></svg><b>Saved places</b><span>Notes, print and CSV export</span></a>
+  </nav>
   <section class="about">
-    <div>
-      <h2>What you can do here</h2>
-      <ol class="steps">
-        <li><b>Hold storm water in parks.</b> Fifty parks and grounds, ranked by how much heavy rain each could soak up.</li>
-        <li><b>Refill the groundwater.</b> See open, gentle ground where rain could soak down, beside the city’s tube wells.</li>
-        <li><b>Collect rain from roofs.</b> Find what each ward, or a single building, could collect in a monsoon.</li>
-        <li><b>Find flood trouble.</b> See where water collects and which settlements stand close to streams.</li>
-        <li><b>Test a storm.</b> Choose the rain and watch the rivers and nalas rise around 3D buildings.</li>
-        <li><b>Print your list.</b> Keep the places you chose, with your notes, for a site visit.</li>
-      </ol>
-      <h2 style="margin-top:26px">Why it was made</h2>
-      <p>Dehradun gets about 2,000 mm of rain in a normal monsoon. Much of it runs off roofs and roads, floods low places and is lost. IUWM looks at supply, waste water, storm water and land use as one system, so the same rain can fill wells instead of streets. This is part of a thesis at IIT Roorkee.</p>
-    </div>
-    <div>
-      <h2>Where the data comes from</h2>
-      <dl>
-        <dt>City area</dt><dd>Municipal boundary of the 2011 Census, when the city had 60 wards: 70.6 km² and 5.74 lakh people</dd>
-        <dt>Ground height</dt><dd>SRTM satellite survey, 30 m cells</dd>
-        <dt>Water signal</dt><dd>Sentinel-1 radar after 8 heavy rains, 2020 to 2025</dd>
-        <dt>Buildings</dt><dd>2,00,846 outlines from Google Open Buildings</dd>
-        <dt>Rain for the flood test</dt><dd>CHIRPS daily rain, 1998 to 2025, and the Dehradun station</dd>
-        <dt>Parks and water tanks</dt><dd>OpenStreetMap, through Overture Maps, December 2026</dd>
-        <dt>Slum settlements</dt><dd>City Development Plan 2007 map, the Master Plan 2041 list, and site visits</dd>
-        <dt>Groundwater</dt><dd>Central Ground Water Board, Dehradun district brochure, 2011</dd>
-        <dt>City services</dt><dd>Drains, tube wells, wards and others, georeferenced from the Dehradun Smart City website</dd>
-        <dt>Planning</dt><dd>Dehradun Master Plan 2025 and the proposed Master Plan 2041</dd>
-      </dl>
-      <p style="margin-top:16px"><a href="sources.html">Read the full details of every layer</a></p>
-    </div>
+    <h2>Data</h2>
+    <dl>
+      <div><dt>City area</dt><dd>2011 Census municipal boundary, 60 wards, 70.6 km²</dd></div>
+      <div><dt>Terrain</dt><dd>SRTM, 30 m</dd></div>
+      <div><dt>Radar</dt><dd>Sentinel-1, 8 rain events, 2020 to 2025</dd></div>
+      <div><dt>Buildings</dt><dd>Google Open Buildings V3, 2,00,846 outlines</dd></div>
+      <div><dt>Rainfall</dt><dd>CHIRPS v3.0, 1998 to 2025; Dehradun station</dd></div>
+      <div><dt>Parks, water tanks</dt><dd>OpenStreetMap through Overture Maps, December 2026</dd></div>
+      <div><dt>Slum settlements</dt><dd>Site visits; City Development Plan, 2007; Master Plan 2041</dd></div>
+      <div><dt>Groundwater</dt><dd>Central Ground Water Board, 2011</dd></div>
+      <div><dt>City services</dt><dd>Dehradun Smart City GIS portal, georeferenced</dd></div>
+      <div><dt>Planning</dt><dd>Master Plan 2025; draft Master Plan 2041</dd></div>
+    </dl>
+    <p><a href="sources.html">All data sources and limits</a></p>
   </section>
 </main>
 </body>

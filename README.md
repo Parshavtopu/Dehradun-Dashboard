@@ -7,7 +7,7 @@ A static site (no build step) published with GitHub Pages: https://parshavtopu.g
 | Page | Purpose |
 |---|---|
 | `index.html` | Get started |
-| `dashboard.html` | Waterlogging places, settlements, Save water (parks, recharge, roofs), flood test with 3D buildings, my list, tutorial |
+| `dashboard.html` | Waterlogging places, settlements, rainwater (parks, recharge, roofs), flood simulation with 3D buildings, my list, tutorial |
 | `sources.html` | Source, detail and limits of every layer |
 | `hecras.html` | Steps to run HEC-RAS 2D on your own computer and show the result here |
 | `classic.html`, `admin.html` | The earlier dashboard and its upload tool. They read `data/`; the new pages read `layers/` |
@@ -21,8 +21,8 @@ A static site (no build step) published with GitHub Pages: https://parshavtopu.g
 `python tools/build_layers.py "<paper work folder>" <folder>` clips and converts the December 2026 research files into `layers/`.
 `python tools/chirps_storms.py` reads CHIRPS daily rain and writes `layers/storms.json`.
 
-## Flood test
-`tools/flood.c` is the solver, compiled with `sh tools/build_solver.sh`. `node --test tests/flood.test.js` checks it against known answers. It is a simplified 2D model, not HEC-RAS; inputs for a real HEC-RAS model are in `layers/dehradun_hecras_inputs.zip`.
+## Flood simulation
+`tools/flood.c` is the solver, compiled with `sh tools/build_solver.sh`. `node --test tests/flood.test.js` checks it against known answers. `python tools/drain_network.py` turns the mapped drains into a one-way network (`layers/drain_network.json`) and adds figures to each ward; run it after the other layer tools. `js/flow-lines.js` draws the moving lines. It is a simplified 2D model, not HEC-RAS; inputs for a real HEC-RAS model are in `layers/dehradun_hecras_inputs.zip`.
 
 `python tools/export_layers.py "<paper work folder>" "<output folder>"` writes every layer as GeoTIFF and GeoPackage with a source list.
 `python tools/import_hecras.py "Depth (Max).tif" "storm, version"` adds a HEC-RAS depth map to the site.
