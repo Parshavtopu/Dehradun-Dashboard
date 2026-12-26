@@ -1,6 +1,8 @@
 # Design
 
-**Who it is for:** a government officer in Dehradun who plans drainage, flood safety and settlements. Not a GIS user. Often on an office laptop, sometimes on a phone.
+**What it is:** a decision support system for Integrated Urban Water Management (IUWM) in Dehradun. It helps find better uses for rain and water: groundwater recharge, rainwater harvesting, parks and open grounds that can soak up heavy rain, and flood safety.
+
+**Who reads it:** people who are not GIS users, often on an office laptop, sometimes on a phone.
 
 **One idea:** open on questions, not layers. Each tab answers one question. The map is evidence beside the answer.
 
@@ -24,6 +26,7 @@
 Data scales go from light to dark so they read in greyscale and with colour-blind vision:
 - Water signal: `#ffe29a #fdae4b #e0600f #8a1c06`
 - Flood depth: `#7ec8ff #4096ff #245cf5 #3828d6 #6816be`, buildings in water `#ff9d4d`
+- Recharge ground: dark green is best, light green next, `#d9d4e6` grey for built up, brown for steep, blue for the river strip
 - Height above stream: dark blue is lowest, because low ground is what matters
 
 ## Type

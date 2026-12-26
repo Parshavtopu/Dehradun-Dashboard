@@ -1,0 +1,696 @@
+{
+ "monsoon_mm": 2028,
+ "coefficient": 0.8,
+ "roof_ha": 1704.6,
+ "buildings": 200846,
+ "wards": [
+  {
+   "ward": 60,
+   "name": "Danda Lakhond",
+   "buildings": 6888,
+   "roof_ha": 64.5,
+   "lon": 78.07905,
+   "lat": 30.35591
+  },
+  {
+   "ward": 78,
+   "name": "Turner Road",
+   "buildings": 4973,
+   "roof_ha": 43.8,
+   "lon": 78.00146,
+   "lat": 30.28327
+  },
+  {
+   "ward": 4,
+   "name": "Rajpur",
+   "buildings": 4953,
+   "roof_ha": 40.7,
+   "lon": 78.09266,
+   "lat": 30.38753
+  },
+  {
+   "ward": 77,
+   "name": "Majra",
+   "buildings": 4780,
+   "roof_ha": 37.7,
+   "lon": 78.00407,
+   "lat": 30.29556
+  },
+  {
+   "ward": 52,
+   "name": "Ajabpur Saraswati Vihar",
+   "buildings": 3862,
+   "roof_ha": 35.7,
+   "lon": 78.03732,
+   "lat": 30.29348
+  },
+  {
+   "ward": 36,
+   "name": "Vijay Park",
+   "buildings": 3418,
+   "roof_ha": 35.6,
+   "lon": 78.01254,
+   "lat": 30.32859
+  },
+  {
+   "ward": 41,
+   "name": "Indrapuram",
+   "buildings": 3745,
+   "roof_ha": 35.1,
+   "lon": 78.00212,
+   "lat": 30.30782
+  },
+  {
+   "ward": 31,
+   "name": "Kaulagarh",
+   "buildings": 3569,
+   "roof_ha": 34.7,
+   "lon": 78.01078,
+   "lat": 30.34932
+  },
+  {
+   "ward": 21,
+   "name": "M.K.P",
+   "buildings": 2902,
+   "roof_ha": 34.4,
+   "lon": 78.04588,
+   "lat": 30.31863
+  },
+  {
+   "ward": 30,
+   "name": "Dalanwala South",
+   "buildings": 3859,
+   "roof_ha": 33.8,
+   "lon": 78.05695,
+   "lat": 30.30934
+  },
+  {
+   "ward": 6,
+   "name": "Doon Vihar",
+   "buildings": 4271,
+   "roof_ha": 33.6,
+   "lon": 78.06342,
+   "lat": 30.36131
+  },
+  {
+   "ward": 37,
+   "name": "Basant Vihar",
+   "buildings": 3075,
+   "roof_ha": 32.1,
+   "lon": 77.99945,
+   "lat": 30.33231
+  },
+  {
+   "ward": 54,
+   "name": "Vcsg Ajabpur",
+   "buildings": 3452,
+   "roof_ha": 31.5,
+   "lon": 78.05124,
+   "lat": 30.29532
+  },
+  {
+   "ward": 72,
+   "name": "Dehrakhas",
+   "buildings": 3590,
+   "roof_ha": 31.4,
+   "lon": 78.02,
+   "lat": 30.29612
+  },
+  {
+   "ward": 16,
+   "name": "Bakralwala",
+   "buildings": 2886,
+   "roof_ha": 30.5,
+   "lon": 78.0489,
+   "lat": 30.33188
+  },
+  {
+   "ward": 28,
+   "name": "Dalanwala North",
+   "buildings": 2712,
+   "roof_ha": 30.4,
+   "lon": 78.05572,
+   "lat": 30.31825
+  },
+  {
+   "ward": 73,
+   "name": "Vidya Vihar",
+   "buildings": 2963,
+   "roof_ha": 27.4,
+   "lon": 78.03069,
+   "lat": 30.29829
+  },
+  {
+   "ward": 42,
+   "name": "Kanwali",
+   "buildings": 3069,
+   "roof_ha": 27.3,
+   "lon": 78.00764,
+   "lat": 30.31687
+  },
+  {
+   "ward": 12,
+   "name": "Kishan Nagar",
+   "buildings": 2615,
+   "roof_ha": 27.3,
+   "lon": 78.02701,
+   "lat": 30.33767
+  },
+  {
+   "ward": 76,
+   "name": "Niranjanpur",
+   "buildings": 2482,
+   "roof_ha": 25.9,
+   "lon": 78.00844,
+   "lat": 30.30128
+  },
+  {
+   "ward": 74,
+   "name": "Bhrampuri",
+   "buildings": 3108,
+   "roof_ha": 25.8,
+   "lon": 78.01517,
+   "lat": 30.3016
+  },
+  {
+   "ward": 9,
+   "name": "Arya Nagar",
+   "buildings": 3041,
+   "roof_ha": 25.5,
+   "lon": 78.06255,
+   "lat": 30.33945
+  },
+  {
+   "ward": 2,
+   "name": "Vijaypur",
+   "buildings": 2819,
+   "roof_ha": 24.9,
+   "lon": 78.05568,
+   "lat": 30.35911
+  },
+  {
+   "ward": 38,
+   "name": "Pandit Wari",
+   "buildings": 2499,
+   "roof_ha": 24.6,
+   "lon": 77.99223,
+   "lat": 30.32696
+  },
+  {
+   "ward": 46,
+   "name": "Adhoiwala Uttar",
+   "buildings": 2986,
+   "roof_ha": 24.5,
+   "lon": 78.06603,
+   "lat": 30.32791
+  },
+  {
+   "ward": 71,
+   "name": "Patel Nagar East",
+   "buildings": 2658,
+   "roof_ha": 24.2,
+   "lon": 78.0248,
+   "lat": 30.30748
+  },
+  {
+   "ward": 50,
+   "name": "Rajeev Nagar",
+   "buildings": 2824,
+   "roof_ha": 24.1,
+   "lon": 78.06225,
+   "lat": 30.29473
+  },
+  {
+   "ward": 7,
+   "name": "Jakhan",
+   "buildings": 2931,
+   "roof_ha": 24.1,
+   "lon": 78.06943,
+   "lat": 30.35777
+  },
+  {
+   "ward": 80,
+   "name": "Rest Camp",
+   "buildings": 2716,
+   "roof_ha": 24.0,
+   "lon": 78.03748,
+   "lat": 30.30775
+  },
+  {
+   "ward": 8,
+   "name": "Sala Wala",
+   "buildings": 2477,
+   "roof_ha": 23.9,
+   "lon": 78.05851,
+   "lat": 30.34623
+  },
+  {
+   "ward": 32,
+   "name": "Ballupur",
+   "buildings": 2460,
+   "roof_ha": 23.6,
+   "lon": 78.01728,
+   "lat": 30.33777
+  },
+  {
+   "ward": 49,
+   "name": "Bhagat Singh Colony",
+   "buildings": 2762,
+   "roof_ha": 23.6,
+   "lon": 78.06513,
+   "lat": 30.31646
+  },
+  {
+   "ward": 11,
+   "name": "Vijay Colony",
+   "buildings": 2697,
+   "roof_ha": 23.0,
+   "lon": 78.04598,
+   "lat": 30.34115
+  },
+  {
+   "ward": 39,
+   "name": "Indra Nagar",
+   "buildings": 2131,
+   "roof_ha": 22.3,
+   "lon": 78.00077,
+   "lat": 30.31989
+  },
+  {
+   "ward": 55,
+   "name": "Shah Nagar",
+   "buildings": 2882,
+   "roof_ha": 22.3,
+   "lon": 78.05777,
+   "lat": 30.28883
+  },
+  {
+   "ward": 84,
+   "name": "Banjarowala",
+   "buildings": 2198,
+   "roof_ha": 20.8,
+   "lon": 78.01522,
+   "lat": 30.28552
+  },
+  {
+   "ward": 34,
+   "name": "Govind Garh",
+   "buildings": 2458,
+   "roof_ha": 19.9,
+   "lon": 78.02512,
+   "lat": 30.32646
+  },
+  {
+   "ward": 85,
+   "name": "Mothrowala",
+   "buildings": 2069,
+   "roof_ha": 19.5,
+   "lon": 78.04528,
+   "lat": 30.27284
+  },
+  {
+   "ward": 43,
+   "name": "Drona Puri",
+   "buildings": 2340,
+   "roof_ha": 19.5,
+   "lon": 78.01304,
+   "lat": 30.31504
+  },
+  {
+   "ward": 35,
+   "name": "Sri Dev Suman Nagar",
+   "buildings": 2137,
+   "roof_ha": 18.9,
+   "lon": 78.02228,
+   "lat": 30.33013
+  },
+  {
+   "ward": 44,
+   "name": "Patel Nagar West",
+   "buildings": 2335,
+   "roof_ha": 18.7,
+   "lon": 78.02251,
+   "lat": 30.31347
+  },
+  {
+   "ward": 58,
+   "name": "Defence Colony",
+   "buildings": 2142,
+   "roof_ha": 18.6,
+   "lon": 78.05125,
+   "lat": 30.27653
+  },
+  {
+   "ward": 81,
+   "name": "Racecourse South",
+   "buildings": 2433,
+   "roof_ha": 18.4,
+   "lon": 78.04138,
+   "lat": 30.30405
+  },
+  {
+   "ward": 22,
+   "name": "Tilak Road",
+   "buildings": 2525,
+   "roof_ha": 18.4,
+   "lon": 78.02995,
+   "lat": 30.32394
+  },
+  {
+   "ward": 53,
+   "name": "Mata Mandir Road",
+   "buildings": 2298,
+   "roof_ha": 18.4,
+   "lon": 78.04317,
+   "lat": 30.29859
+  },
+  {
+   "ward": 15,
+   "name": "Karanpur",
+   "buildings": 2600,
+   "roof_ha": 18.2,
+   "lon": 78.04882,
+   "lat": 30.32777
+  },
+  {
+   "ward": 82,
+   "name": "Deep Nagar",
+   "buildings": 2497,
+   "roof_ha": 17.3,
+   "lon": 78.04892,
+   "lat": 30.28328
+  },
+  {
+   "ward": 10,
+   "name": "Dobhal Wala",
+   "buildings": 2169,
+   "roof_ha": 16.7,
+   "lon": 78.04481,
+   "lat": 30.33498
+  },
+  {
+   "ward": 79,
+   "name": "Bharuwala Grant",
+   "buildings": 1836,
+   "roof_ha": 16.6,
+   "lon": 77.99273,
+   "lat": 30.2723
+  },
+  {
+   "ward": 83,
+   "name": "Kedarpur",
+   "buildings": 1595,
+   "roof_ha": 15.9,
+   "lon": 78.03994,
+   "lat": 30.28576
+  },
+  {
+   "ward": 25,
+   "name": "Indresh Nagar",
+   "buildings": 2080,
+   "roof_ha": 15.7,
+   "lon": 78.02423,
+   "lat": 30.31893
+  },
+  {
+   "ward": 56,
+   "name": "Dharampur",
+   "buildings": 2227,
+   "roof_ha": 15.6,
+   "lon": 78.05242,
+   "lat": 30.30234
+  },
+  {
+   "ward": 13,
+   "name": "Dl Road",
+   "buildings": 2437,
+   "roof_ha": 15.5,
+   "lon": 78.06233,
+   "lat": 30.33418
+  },
+  {
+   "ward": 20,
+   "name": "Racecourse (North)",
+   "buildings": 1911,
+   "roof_ha": 14.6,
+   "lon": 78.04379,
+   "lat": 30.30922
+  },
+  {
+   "ward": 29,
+   "name": "Dalanwala East",
+   "buildings": 2236,
+   "roof_ha": 14.3,
+   "lon": 78.06076,
+   "lat": 30.30492
+  },
+  {
+   "ward": 27,
+   "name": "Jhanda Mohala",
+   "buildings": 2322,
+   "roof_ha": 14.1,
+   "lon": 78.03188,
+   "lat": 30.31909
+  },
+  {
+   "ward": 48,
+   "name": "Badrish Colony",
+   "buildings": 1534,
+   "roof_ha": 13.9,
+   "lon": 78.06617,
+   "lat": 30.30248
+  },
+  {
+   "ward": 18,
+   "name": "Indra Colony",
+   "buildings": 2004,
+   "roof_ha": 12.7,
+   "lon": 78.03709,
+   "lat": 30.33235
+  },
+  {
+   "ward": 17,
+   "name": "Chukhuwala",
+   "buildings": 1569,
+   "roof_ha": 12.5,
+   "lon": 78.03833,
+   "lat": 30.32862
+  },
+  {
+   "ward": 45,
+   "name": "Gandhi Gram",
+   "buildings": 1790,
+   "roof_ha": 12.2,
+   "lon": 78.01628,
+   "lat": 30.31625
+  },
+  {
+   "ward": 40,
+   "name": "Seemadwar",
+   "buildings": 1283,
+   "roof_ha": 11.8,
+   "lon": 77.99746,
+   "lat": 30.31249
+  },
+  {
+   "ward": 14,
+   "name": "Rispana",
+   "buildings": 2017,
+   "roof_ha": 11.8,
+   "lon": 78.05999,
+   "lat": 30.32776
+  },
+  {
+   "ward": 57,
+   "name": "Nehru Colony",
+   "buildings": 1784,
+   "roof_ha": 11.5,
+   "lon": 78.05708,
+   "lat": 30.29885
+  },
+  {
+   "ward": 69,
+   "name": "Ritha Mandi",
+   "buildings": 1666,
+   "roof_ha": 11.3,
+   "lon": 78.03042,
+   "lat": 30.31266
+  },
+  {
+   "ward": 19,
+   "name": "Ghanta Ghar",
+   "buildings": 1955,
+   "roof_ha": 11.2,
+   "lon": 78.03931,
+   "lat": 30.32439
+  },
+  {
+   "ward": 26,
+   "name": "Dhamawala",
+   "buildings": 1768,
+   "roof_ha": 11.1,
+   "lon": 78.03812,
+   "lat": 30.31872
+  },
+  {
+   "ward": 51,
+   "name": "Vani Vihar",
+   "buildings": 1742,
+   "roof_ha": 10.6,
+   "lon": 78.06724,
+   "lat": 30.31212
+  },
+  {
+   "ward": 5,
+   "name": "Dhoran",
+   "buildings": 1160,
+   "roof_ha": 10.2,
+   "lon": 78.07037,
+   "lat": 30.35297
+  },
+  {
+   "ward": 33,
+   "name": "Yamuna Colony",
+   "buildings": 1148,
+   "roof_ha": 8.3,
+   "lon": 78.02939,
+   "lat": 30.32963
+  },
+  {
+   "ward": 87,
+   "name": "Pithuwala",
+   "buildings": 923,
+   "roof_ha": 7.9,
+   "lon": 77.99641,
+   "lat": 30.29497
+  },
+  {
+   "ward": 59,
+   "name": "Gujrara Mansingh",
+   "buildings": 1055,
+   "roof_ha": 7.8,
+   "lon": 78.09408,
+   "lat": 30.38082
+  },
+  {
+   "ward": 75,
+   "name": "Lohia Nagar",
+   "buildings": 1421,
+   "roof_ha": 7.4,
+   "lon": 78.01431,
+   "lat": 30.29304
+  },
+  {
+   "ward": 47,
+   "name": "Chander Road Mdda Colony",
+   "buildings": 1095,
+   "roof_ha": 7.3,
+   "lon": 78.06272,
+   "lat": 30.31411
+  },
+  {
+   "ward": 23,
+   "name": "Khurbura",
+   "buildings": 1275,
+   "roof_ha": 6.5,
+   "lon": 78.03075,
+   "lat": 30.32105
+  },
+  {
+   "ward": 70,
+   "name": "Lakhi Bag",
+   "buildings": 891,
+   "roof_ha": 6.3,
+   "lon": 78.03009,
+   "lat": 30.31645
+  },
+  {
+   "ward": 24,
+   "name": "Shivaji Marg",
+   "buildings": 1270,
+   "roof_ha": 5.4,
+   "lon": 78.02122,
+   "lat": 30.32237
+  },
+  {
+   "ward": 90,
+   "name": "Mohbewala",
+   "buildings": 350,
+   "roof_ha": 5.2,
+   "lon": 77.98765,
+   "lat": 30.27495
+  },
+  {
+   "ward": 86,
+   "name": "Sewala Kala",
+   "buildings": 688,
+   "roof_ha": 4.9,
+   "lon": 77.98918,
+   "lat": 30.28069
+  },
+  {
+   "ward": 92,
+   "name": "Arcedeia 1",
+   "buildings": 129,
+   "roof_ha": 4.4,
+   "lon": 77.98297,
+   "lat": 30.32737
+  },
+  {
+   "ward": 1,
+   "name": "Malsi",
+   "buildings": 374,
+   "roof_ha": 3.4,
+   "lon": 78.0765,
+   "lat": 30.37501
+  },
+  {
+   "ward": 61,
+   "name": "Aamwala Tarla",
+   "buildings": 505,
+   "roof_ha": 3.2,
+   "lon": 78.07036,
+   "lat": 30.33108
+  },
+  {
+   "ward": 93,
+   "name": "Arcedeia 2",
+   "buildings": 191,
+   "roof_ha": 2.8,
+   "lon": 77.99321,
+   "lat": 30.32057
+  },
+  {
+   "ward": 96,
+   "name": "Nawada",
+   "buildings": 196,
+   "roof_ha": 1.5,
+   "lon": 78.04867,
+   "lat": 30.26716
+  },
+  {
+   "ward": 62,
+   "name": "Nanur Khera",
+   "buildings": 24,
+   "roof_ha": 0.1,
+   "lon": 78.06955,
+   "lat": 30.31875
+  },
+  {
+   "ward": 91,
+   "name": "Chanderbani",
+   "buildings": 13,
+   "roof_ha": 0.0,
+   "lon": 77.98618,
+   "lat": 30.27707
+  },
+  {
+   "ward": 94,
+   "name": "Nathanpur-1",
+   "buildings": 4,
+   "roof_ha": 0.0,
+   "lon": 78.06353,
+   "lat": 30.28851
+  }
+ ]
+}

@@ -260,5 +260,41 @@
     "km2": 0.0
    }
   ]
+ },
+ "recharge": {
+  "file": "recharge.png",
+  "bounds": [
+   77.9751993,
+   30.2597704,
+   78.110755,
+   30.4108418
+  ],
+  "classes": [
+   {
+    "c": "#12805c",
+    "label": "Open and nearly flat: look here first",
+    "km2": 8.5
+   },
+   {
+    "c": "#8fcf9f",
+    "label": "Open but sloping, or partly built",
+    "km2": 9.26
+   },
+   {
+    "c": "#d9d4e6",
+    "label": "Built up: use roofs and recharge wells",
+    "km2": 41.58
+   },
+   {
+    "c": "#b08a5e",
+    "label": "Open but steep: slow the water, do not pond it",
+    "km2": 6.0
+   },
+   {
+    "c": "#2f78d0",
+    "label": "River strip: keep clear",
+    "km2": 5.3
+   }
+  ]
  }
 }

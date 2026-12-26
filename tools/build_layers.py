@@ -284,9 +284,21 @@ per = gpd.GeoDataFrame({'name': ['Dehradun2D']}, geometry=[max((shape(s) for s, 
 gpd.GeoDataFrame([{k: i[k] for k in ('name', 'km2')} for i in inlets], geometry=gpd.points_from_xy([XF.c + (i['c'] + .5) * d for i in inlets], [XF.f + (i['r'] + .5) * XF.e for i in inlets]), crs=UTM).to_file(hp + '/river_inflow_points.shp')
 aoi.to_file(hp + '/city_outline_60_wards.shp')
 pd.DataFrame([(k, dict((v, l) for v, _, l in cls)[k], v) for k, v in N.items()], columns=['code', 'land cover', 'mannings_n']).to_csv(hp + '/mannings_n.csv', index=False)
+# rain and river flow every 15 minutes for each storm, the same as the dashboard's flood test (70% runoff, 1 hour delay)
+def storm_rate(t, mm, hrs): D_s = hrs * 3600; p_ = .4 * D_s; top = 2 * mm / hrs; return 0 if t < 0 or t > D_s else top * t / p_ if t < p_ else top * (D_s - t) / (D_s - p_)
+big_in = [i for i in inlets if i['km2'] >= .5]; os.makedirs(hp + '/storms')
+for nm, mm in (('once_in_2_years_138mm', 138), ('once_in_10_years_191mm', 191), ('once_in_25_years_218mm', 218), ('11_august_2025_121mm', 121)):
+    st_, rec, cum = 0., [], 0.
+    for sec in range(0, 15 * 3600 + 1, 60):
+        if sec % 900 == 0: rec.append([sec / 3600, round(cum, 3), round(cum * .7, 3)] + [round(st_ / 3600 * i['km2'] * 1e3, 3) for i in big_in]); cum = 0.
+        r_ = storm_rate(sec + 30, mm, 12) / 60; cum += r_; st_ += r_ * .7 - st_ * 60 / 3600
+    pd.DataFrame(rec, columns=['hours', 'rain_mm_in_last_15_min', 'rain_that_runs_off_mm_in_last_15_min'] + [f"inflow_{k_ + 1}_m3s" for k_ in range(len(big_in))]).to_csv(f'{hp}/storms/{nm}.csv', index=False)
+gpd.GeoDataFrame([dict(inflow=k_ + 1, name=i['name'], km2=i['km2']) for k_, i in enumerate(big_in)], geometry=gpd.points_from_xy([XF.c + (i['c'] + .5) * d for i in big_in], [XF.f + (i['r'] + .5) * XF.e for i in big_in]), crs=UTM).to_file(hp + '/river_inflow_points.shp')
+print('inflow points in HEC-RAS pack', len(big_in), sum(i['km2'] for i in big_in), 'of', sum(i['km2'] for i in inlets), 'km2')
 shutil.copy(os.path.join(ROOT, 'tools', 'hecras_readme.txt'), hp + '/README.txt')
 with zipfile.ZipFile(o('dehradun_hecras_inputs.zip'), 'w', zipfile.ZIP_DEFLATED) as f:
-    for n in sorted(os.listdir(hp)): f.write(os.path.join(hp, n), 'dehradun_hecras_inputs/' + n)
+    for r_, _, fs_ in sorted(os.walk(hp)):
+        for n in sorted(fs_): f.write(os.path.join(r_, n), os.path.join('dehradun_hecras_inputs', os.path.relpath(os.path.join(r_, n), hp)))
 
 # ------------------------------------------------------------------ 3D buildings (vector tiles) and terrain tiles
 bb_ = b[['geometry']].copy(); bb_['c'] = bi * ww + bj; bb_['m2'] = b.area_in_me.round().astype(int)
@@ -305,3 +317,70 @@ for zoom in range(9, 13):
             os.makedirs(o('terrain', str(zoom), str(x)), exist_ok=True); Image.fromarray(rgb).save(o('terrain', str(zoom), str(x), f'{y}.png'), optimize=True); n_t += 1
 print('terrain tiles', n_t)
 shutil.rmtree(tmp)
+
+# ================================================================== water management (needs a second argument: the folder made by open_data.py)
+if len(sys.argv) > 2:
+    import pyarrow.parquet as pq
+    from shapely import from_wkb
+    SRCD = os.path.join(ROOT, 'tools', 'source')
+    def ov(kind):
+        x = pq.read_table(os.path.join(sys.argv[2], kind + '.parquet')).to_pandas(); x['geometry'] = from_wkb(x.geometry)
+        x = gpd.GeoDataFrame(x, crs=4326).to_crs(UTM); x['name'] = [n.get('primary') if isinstance(n, dict) else None for n in x['names']]; return x
+    cen = lambda g_: at(S['HAND'], g_.x, g_.y)
+    RUN, STORM, ROOF, DIG = .7, 138, .8, .3         # runoff share and storm as in the flood test; roof coefficient; hollow depth in m
+    rain = pd.read_csv(o('chirps_daily_city.csv')); rain['y'] = rain.date.str[:4]; monsoon = float(rain.groupby('y').mm.sum().mean())
+
+    # roofs, by present-day ward
+    j = gpd.sjoin(gpd.GeoDataFrame({'m2': b.area_in_me.values}, geometry=c.values, crs=UTM), WARDS[['ward_no', 'ward_name', 'geometry']], how='left', predicate='within')
+    j = j[~j.index.duplicated()]; wv = gpd.clip(WARDS, city); wv = wv[wv.area > 1000]
+    roofs = [dict(ward=int(r.ward_no), name=r.ward_name, buildings=int((j.ward_no == r.ward_no).sum()), roof_ha=round(float(j.m2[j.ward_no == r.ward_no].sum()) / 1e4, 1),
+        lon=round(q.x, 5), lat=round(q.y, 5)) for r, q in zip(wv.itertuples(), wv.representative_point().to_crs(4326))]
+    json.dump(dict(monsoon_mm=round(monsoon), coefficient=ROOF, roof_ha=round(float(j.m2.sum()) / 1e4, 1), buildings=len(j), wards=sorted(roofs, key=lambda x: -x['roof_ha'])), open(o('roofs.json'), 'w'), indent=1)
+    print('monsoon mm', monsoon, 'roof ha', j.m2.sum() / 1e4, 'million m3', j.m2.sum() * monsoon / 1000 * ROOF / 1e6)
+
+    # open ground that could take rain in: a simple rule, not a groundwater model
+    bc, sp, lcx = S['BuildingCover'], S['Slope'], lc
+    bed = (S['HAND'] < 1) & (S['DistRiver'] < 30) | (lcx == 80)
+    k = np.full(lcx.shape, 4, 'u1'); k[(bc >= .3) | (lcx == 50)] = 3; k[(k == 4) & (sp <= 6)] = 2; k[(k == 2) & (bc < .1) & (sp <= 3)] = 1; k[bed] = 5
+    P['recharge'] = picture('recharge', k, T, CITY0, None, ['#12805c', '#8fcf9f', '#d9d4e6', '#b08a5e', '#2f78d0'],
+        ['Open and nearly flat: look here first', 'Open but sloping, or partly built', 'Built up: use roofs and recharge wells', 'Open but steep: slow the water, do not pond it', 'River strip: keep clear'], 15)
+    json.dump(P, open(o('rasters.json'), 'w'), indent=1)
+
+    # parks and grounds
+    lu = ov('land_use'); lu = lu[lu.intersects(city)]
+    KIND = dict(park='Park', garden='Garden', recreation_ground='Recreation ground', playground='Playground', pitch='Sports ground', stadium='Stadium', track='Sports track', golf_course='Golf course', grass='Open grass')
+    pk = lu[lu['class'].isin(list(KIND)) & lu.geom_type.str.contains('Polygon')].copy(); pk['geometry'] = pk.buffer(0).intersection(city); pk['a'] = pk.area
+    pk = pk[pk.a >= 1000].sort_values('a', ascending=False); keep = []
+    for x in pk.itertuples():
+        if not any(x.geometry.intersection(y.geometry).area > .5 * x.a for y in keep): keep.append(x)
+    own = {'school': 'a school', 'college': 'a college', 'university': 'a university', 'military': 'the military', 'hospital': 'a hospital'}
+    held = lu[lu['class'].isin(list(own))]; up = acc.reshape(H, W) * cell; rows = []
+    for x in keep:
+        m_ = geometry_mask([x.geometry.buffer(15)], (H, W), X, invert=True, all_touched=True); q = x.geometry.representative_point()
+        v = up[m_]; big = v.max() >= .5; hill = float(v[v < .5].max()) if (v < .5).any() else 0; hill = max(hill, x.a / 1e6)
+        r_ = held[held.contains(q)]; ho = own[r_['class'].iloc[0]] if len(r_) else None; dd = R100.distance(x.geometry); n = dd.idxmin(); wd = WARDS[WARDS.contains(q)]
+        qq = gpd.GeoSeries([q], crs=UTM).to_crs(4326).iloc[0]; ward = f'{wd.ward_no.iloc[0]} {wd.ward_name.iloc[0]}' if len(wd) else ''
+        rows.append(dict(name=x.name if isinstance(x.name, str) else None, kind=KIND[pk.loc[x.Index, 'class']], ha=round(x.a / 1e4, 2), holder=ho, uphill_ha=round(hill * 100, 1), by_stream=bool(big),
+            above_stream=round(float(cen(q) if cen(q) is not None else 0), 1), slope=round(float(at(S['Slope'], q.x, q.y)), 1), hold=int(round(x.a * DIG, -1)), arrives=int(round(hill * 1e6 * STORM / 1000 * RUN, -1)),
+            near=R100.name[n], near_m=int(round(dd[n], -1)), ward=ward, lon=round(qq.x, 6), lat=round(qq.y, 6)))
+    pg = gpd.GeoDataFrame(rows, geometry=[x.geometry for x in keep], crs=UTM); pg['score'] = np.minimum(pg.hold, pg.arrives)
+    pg['holder'] = [h_ if isinstance(h_, str) else '' for h_ in pg.holder]; pg['name'] = [n if isinstance(n, str) else f'{k_}, ward {w_}' if w_ else k_ for n, k_, w_ in zip(pg.name, pg.kind, pg.ward)]
+    pg = pg.sort_values('score', ascending=False).drop(columns='score'); pg['name'] = [f'{n} ({k_ + 1})' if t_ > 1 else n for n, k_, t_ in zip(pg.name, pg.groupby('name').cumcount(), pg.groupby('name').name.transform('size'))]; save(pg, 'parks', 1); print(len(pg), pg.ha.sum(), pg.drop(columns='geometry').head(25).to_string())
+
+    # overhead tanks
+    wt = ov('infrastructure'); wt = wt[wt['class'].isin(['water_tower', 'storage_tank']) & wt.within(city)].copy(); wt['geometry'] = wt.centroid
+    wt['name'] = [n if isinstance(n, str) else 'Water tank' for n in wt.name]; save(wt[['name', 'class', 'geometry']], 'water_tanks')
+
+    # slum settlements: named places kept, and the 2007 city map added
+    MP = {'Rispana Nagar Malin Basti': 85, 'Deepnagar Malin Basti': 29, 'Khurbura Riverbank Slum': 67, 'Gandhi Gram Malin Basti': 36, 'Brahmpuri Slum Cluster': 16, 'Chukkuwala Malin Basti': 27, 'Lakhi Bagh Railway Slum': 51,
+          'Chander Nagar Malin Basti': 21, 'Kanwali Road Malin Basti': 46, 'Lohia Nagar Slum Pocket': 53, 'Bhagat Singh Colony Malin Basti': 14}   # number in the list of 118 slums, Master Plan 2041 Part 1, PDF page 78
+    po = gpd.read_file(os.path.join(SRCD, 'slum_pockets_2007.geojson')).to_crs(UTM); po = po[po.within(city)].reset_index(drop=True)
+    sg['mp'] = sg.name.map(MP); dn_ = [po.distance(x).min() for x in sg.geometry]; sg['pocket_m'] = [int(round(x, -1)) for x in dn_]; sg['source'] = 'site'
+    po = po[[sg.distance(x).min() > 150 for x in po.geometry]]; wd = gpd.sjoin(po, WARDS[['ward_no', 'ward_name', 'geometry']], how='left', predicate='within'); wd = wd[~wd.index.duplicated()]
+    rows = []; cnt = {}
+    for r in wd.itertuples():
+        p = r.geometry; j_ = int((p.x - T.c) / d); i_ = int((p.y - T.f) / T.e); f = fq[max(0, int((p.y - FQ.transform.f) / FQ.transform.e) - 10):, max(0, int((p.x - FQ.transform.c) / 10) - 10):][:21, :21]; f = f[f < 255]
+        dd = R100.distance(p); n = dd.idxmin(); w_ = r.ward_name if isinstance(r.ward_name, str) else 'edge of the city'; cnt[w_] = cnt.get(w_, 0) + 1
+        rows.append(dict(name=f'{w_}, pocket {cnt[w_]}', above_stream=round(float(S['HAND'][i_, j_]), 1), to_stream=int(S['DistRiver'][i_, j_]), events=int(f.max()) if f.size else None, near=R100.name[n], near_m=int(round(dd[n], -1)), source='cdp'))
+    al = pd.concat([sg, gpd.GeoDataFrame(rows, geometry=wd.geometry.values, crs=UTM)], ignore_index=True); al['mp'] = al.mp.astype('Int64'); al['pocket_m'] = al.pocket_m.astype('Int64')
+    save(al, 'settlements'); print(al.source.value_counts().to_dict(), sg[['name', 'mp', 'pocket_m']].to_string())

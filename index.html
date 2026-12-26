@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dehradun flood planning dashboard</title>
-<meta name="description" content="A planning dashboard for Dehradun: where water collects, which slum settlements are close to streams, and what a storm would do.">
+<title>Dehradun water planning: decision support for IUWM</title>
+<meta name="description" content="A decision support system for Integrated Urban Water Management in Dehradun: groundwater recharge, rainwater harvesting, parks that soak heavy rain, and flooding.">
 <link rel="icon" href="favicon.svg"><link rel="stylesheet" href="css/app.css">
 </head>
 <body>
@@ -11,9 +11,8 @@
   <section class="hero">
     <img src="layers/start.jpg" alt="3D view of buildings beside the Rispana river in Dehradun during a flood test. Water is blue and buildings standing in it are orange." fetchpriority="high">
     <div class="say">
-      <span class="draft">Draft</span>
-      <h1>See where Dehradun floods, and plan what to do first</h1>
-      <p>For officers who plan drainage, flood safety and settlements in the city. Find the places where water collects, check slum settlements near streams, and test a storm on a 3D map.</p>
+      <h1>Put Dehradun’s rain to better use</h1>
+      <p>A decision support system for Integrated Urban Water Management (IUWM). See where rain can refill the groundwater, be collected from roofs, or be held in parks during heavy rain and flash floods.</p>
       <div class="go"><a class="btn main" href="dashboard.html">Open the dashboard</a><a class="btn" href="dashboard.html#tour">Show me how to use it</a></div>
       <p class="under">No login or password is needed.</p>
     </div>
@@ -22,13 +21,15 @@
     <div>
       <h2>What you can do here</h2>
       <ol class="steps">
-        <li><b>Find places to inspect.</b> Twelve built-up places, listed by how often satellite radar saw a change after heavy rain.</li>
-        <li><b>Check slum settlements.</b> See how high each one stands above the nearest stream.</li>
+        <li><b>Hold storm water in parks.</b> Fifty parks and grounds, ranked by how much heavy rain each could soak up.</li>
+        <li><b>Refill the groundwater.</b> See open, gentle ground where rain could soak down, beside the city’s tube wells.</li>
+        <li><b>Collect rain from roofs.</b> Find what each ward, or a single building, could collect in a monsoon.</li>
+        <li><b>Find flood trouble.</b> See where water collects and which settlements stand close to streams.</li>
         <li><b>Test a storm.</b> Choose the rain and watch the rivers and nalas rise around 3D buildings.</li>
         <li><b>Print your list.</b> Keep the places you chose, with your notes, for a site visit.</li>
       </ol>
       <h2 style="margin-top:26px">Why it was made</h2>
-      <p>It is part of a thesis at IIT Roorkee on managing water in Dehradun as one system: supply, waste water, storm water and land use together. This draft covers flooding. Groundwater stress and recharge areas will follow.</p>
+      <p>Dehradun gets about 2,000 mm of rain in a normal monsoon. Much of it runs off roofs and roads, floods low places and is lost. IUWM looks at supply, waste water, storm water and land use as one system, so the same rain can fill wells instead of streets. This is part of a thesis at IIT Roorkee.</p>
     </div>
     <div>
       <h2>Where the data comes from</h2>
@@ -38,6 +39,9 @@
         <dt>Water signal</dt><dd>Sentinel-1 radar after 8 heavy rains, 2020 to 2025</dd>
         <dt>Buildings</dt><dd>2,00,846 outlines from Google Open Buildings</dd>
         <dt>Rain for the flood test</dt><dd>CHIRPS daily rain, 1998 to 2025, and the Dehradun station</dd>
+        <dt>Parks and water tanks</dt><dd>OpenStreetMap, through Overture Maps, December 2026</dd>
+        <dt>Slum settlements</dt><dd>City Development Plan 2007 map, the Master Plan 2041 list, and site visits</dd>
+        <dt>Groundwater</dt><dd>Central Ground Water Board, Dehradun district brochure, 2011</dd>
         <dt>City services</dt><dd>Drains, tube wells, wards and others, georeferenced from the Dehradun Smart City website</dd>
         <dt>Planning</dt><dd>Dehradun Master Plan 2025 and the proposed Master Plan 2041</dd>
       </dl>

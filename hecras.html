@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run HEC-RAS 2D for Dehradun | Dehradun water planning</title>
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<main class="doc guide">
+  <div class="topbar noprint"><a class="btn" href="dashboard.html#flood">‹ Back to the map</a><b>HEC-RAS steps</b></div>
+  <h1>Run a 2D HEC-RAS model of Dehradun on your computer</h1>
+  <p>The flood test on this site is a simplified model. HEC-RAS is the free program of the US Army Corps of Engineers that engineers use for river floods. It runs only on a Windows computer, not in a browser. These steps build the model from files prepared for the city, and then show its result on this site.</p>
+  <p class="note">These steps follow the HEC-RAS manuals. They have not yet been run from start to end for Dehradun, so note any step where your screen looks different. Menu names can change a little between versions.</p>
+  <h2>What you need</h2>
+  <ul class="b">
+    <li>Windows 10 or 11 (64-bit), with permission to install programs, and about 10 GB of free space. 16 GB of memory is comfortable.</li>
+    <li><a href="https://www.hec.usace.army.mil/software/hec-ras/download.aspx">HEC-RAS 7.0.2</a> from the official download page (184 MB).</li>
+    <li><a href="layers/dehradun_hecras_inputs.zip" download>The Dehradun input files</a> (under 1 MB): ground, land cover, area, inflow points and four storms.</li>
+  </ul>
+  <figure><img src="img/hecras_inputs.png" width="640" alt="Map of the model: the 2D flow area around the city, twelve inflow points along its north, east and south edges, and outflow lines along the west and south edges"><figcaption>The model at a glance. Keep this open while you draw the edge lines.</figcaption></figure>
+
+  <h2>Part 1. Set up the project</h2>
+  <ol class="steps">
+    <li><b>Unzip the input files</b> to a short folder path without spaces, such as <code>C:\RAS\Dehradun</code>. Long paths and spaces cause errors.</li>
+    <li><b>Install and open HEC-RAS.</b> Choose <b>Options, Unit System</b> and select <b>SI (metric)</b>. Do this before anything else.</li>
+    <li><b>Save a new project</b> in the same folder with <b>File, New Project</b>. Name it <code>Dehradun</code>.</li>
+    <li><b>Open RAS Mapper</b> from the main window (<b>GIS Tools, RAS Mapper</b>).</li>
+    <li><b>Set the projection.</b> Choose <b>Project, Set Projection</b> and pick <code>perimeter_2D_area.prj</code>. It is WGS 84 / UTM zone 44N.</li>
+  </ol>
+
+  <h2>Part 2. Add the ground and land cover</h2>
+  <ol class="steps">
+    <li><b>Ground.</b> Right-click <b>Terrains</b>, choose <b>Create New RAS Terrain</b>, add <code>terrain_prepared.tif</code> and click <b>Create</b>. Heights should run from about 580 to 1,443 m.</li>
+    <li><b>Land cover.</b> Right-click <b>Map Layers</b>, choose <b>Create New RAS Layer, Land Cover Layer</b>. Add <code>landcover_worldcover.tif</code>, set <b>Naming Std.</b> to <b>Custom</b> and click <b>Create</b>.</li>
+    <li><b>Roughness.</b> Right-click the new layer, choose <b>Edit Land Cover Data</b> and type Manning’s n for each code:
+      <div class="scroll"><table class="small-t"><thead><tr><th>Code</th><th>Land cover</th><th>Manning’s n</th></tr></thead><tbody>
+      <tr><td>10</td><td>Trees</td><td>0.10</td></tr><tr><td>20</td><td>Shrubs</td><td>0.06</td></tr><tr><td>30</td><td>Grass</td><td>0.04</td></tr><tr><td>40</td><td>Cropland</td><td>0.045</td></tr><tr><td>50</td><td>Built-up</td><td>0.08</td></tr><tr><td>60</td><td>Bare ground, river bed</td><td>0.03</td></tr><tr><td>80</td><td>Water</td><td>0.035</td></tr></tbody></table></div></li>
+  </ol>
+
+  <h2>Part 3. Make the 2D flow area</h2>
+  <ol class="steps">
+    <li><b>Add a geometry.</b> Right-click <b>Geometries</b>, choose <b>Add New Geometry</b> and name it <code>City 30 m</code>.</li>
+    <li><b>Add the area.</b> Right-click the geometry and choose <b>Edit Geometry</b>. Open <b>2D Flow Areas</b> and right-click <b>Perimeters</b>. Look for an import from shapefile command and choose <code>perimeter_2D_area.shp</code>. If your version has none there, add the shapefile as a map layer and trace it with <b>Add New Feature</b>. Name the area <code>Dehradun</code>.</li>
+    <li><b>Make the cells.</b> Right-click the area and choose <b>Edit 2D Area Properties</b>. Set <b>Points Spacing</b> DX and DY to <b>30</b> m, set the default Manning’s n to <b>0.06</b>, then click <b>Generate Computation Points with All Breaklines</b>. Expect about 1,22,000 cells. For a quick first trial use 60 m.</li>
+    <li><b>Fix red cells.</b> A red point marks a bad cell, usually at the edge. Move, add or delete a point there until none is left.</li>
+    <li><b>Draw the inflow lines.</b> Add <code>river_inflow_points.shp</code> as a map layer. In the <b>Boundary Conditions</b> layer use <b>Add New</b> to draw a line 100 to 200 m long at each of the 12 points, just <b>outside</b> the area and across the river. Name them <code>Inflow 1</code> to <code>Inflow 12</code>.</li>
+    <li><b>Draw the outflow lines.</b> Draw lines just outside the west and south edges, shown in green on the map. Stop before each inflow line, because two lines must not touch the same cell edge. Name them <code>Out 1</code>, <code>Out 2</code> and so on.</li>
+    <li><b>Save, then link the layers.</b> Stop editing and save. Right-click <b>Geometries</b>, choose <b>Manage Geometry Associations</b>, and pick the terrain and the land cover (Manning’s n) for this geometry.</li>
+  </ol>
+
+  <h2>Part 4. Add the storm</h2>
+  <p>Open <code>storms/once_in_2_years_138mm.csv</code> in Excel. Each row is 15 minutes. The column <code>rain_that_runs_off_mm_in_last_15_min</code> already takes away the 30% assumed to soak in, so do not add soaking-in (infiltration) in HEC-RAS as well.</p>
+  <ol class="steps">
+    <li><b>Open Edit, Unsteady Flow Data</b> in the main HEC-RAS window.</li>
+    <li><b>Rivers.</b> For each inflow line choose <b>Flow Hydrograph</b>. Set the interval to 15 minutes and paste the matching column: <code>inflow_1_m3s</code> goes to Inflow 1. Set the energy slope to <b>0.02</b>.</li>
+    <li><b>Outflow.</b> For each outflow line choose <b>Normal Depth</b> and enter a slope of <b>0.007</b>, the average fall of the ground in the south of the area.</li>
+    <li><b>Rain.</b> Open the <b>Meteorological Data</b> tab and enable <b>Precipitation</b>. Set the mode to <b>Point</b>, add one station near the city centre (<b>Create/Edit Stations</b>), set its source to <b>Table</b>, and paste the runoff rain column at 15 minutes.</li>
+    <li><b>Save</b> the flow data as <code>2 years 138 mm</code>.</li>
+  </ol>
+
+  <h2>Part 5. Run it</h2>
+  <ol class="steps">
+    <li><b>Open Run, Unsteady Flow Analysis.</b> Choose the geometry and the flow file. Give the plan the short ID <code>T2</code>.</li>
+    <li><b>Tick all parts:</b> Geometry Preprocessor, Unsteady Flow Simulation and Post Processor.</li>
+    <li><b>Set the time.</b> The storm table lasts 15 hours, so run from 00:00 to 15:00 on the same day as the storm table. Use a computation interval of <b>5 seconds</b> and a mapping interval of <b>15 minutes</b>.</li>
+    <li><b>Choose the equations.</b> In <b>Options, Calculation Options and Tolerances</b>, open the <b>2D Flow Options</b> tab. Start with <b>Diffusion Wave</b>. When that works, save a second plan with <b>SWE-ELM</b> and compare. Dehradun is steep, so the second one matters.</li>
+    <li><b>Click Compute</b> and read the messages at the end.</li>
+  </ol>
+
+  <h2>Part 6. Check the result before you trust it</h2>
+  <ul class="b">
+    <li><b>Water balance:</b> the volume error in the message window should be under 1%.</li>
+    <li><b>Rain total:</b> in RAS Mapper, the accumulated precipitation at the end should be about <b>97 mm</b> for this storm (70% of 138 mm). If it is far from that, the rain table was read in another unit or interval.</li>
+    <li><b>Courant number:</b> map it in RAS Mapper. Aim for 2 or less with Diffusion Wave and 1 or less with SWE-ELM. If it is higher, use a shorter interval such as 2 seconds.</li>
+    <li><b>Edges:</b> no deep pool should stand against the orange edge. If one does, extend an outflow line there.</li>
+    <li><b>Real floods:</b> compare with a flood mark or photo of a known date before using any depth. The 11 August 2025 storm file is made for that.</li>
+  </ul>
+
+  <h2>Part 7. See it in 3D</h2>
+  <p>In RAS Mapper, right-click the result and choose <b>View Result in 3D</b>. For 3D buildings around the water, bring the result to this site with Part 8.</p>
+
+  <h2>Part 8. Show it on this website</h2>
+  <ol class="steps">
+    <li><b>Export the depth.</b> Right-click the result and choose <b>Add New Results Map Layer</b>. Set <b>Map Type</b> to <b>Depth</b>, <b>Profile</b> to <b>Maximum</b> and <b>Output Mode</b> to <b>Stored</b>, <b>Raster</b>. Click <b>Add Map</b>, then compute the stored map. A GeoTIFF appears in a folder named after the plan’s short ID.</li>
+    <li><b>Add it to the site.</b> Find the .tif whose name starts with <code>Depth (Max)</code>. Install Python, open a command window in the website folder and run this with your own file name:
+      <pre>pip install rasterio numpy pillow
+python tools/import_hecras.py "C:\RAS\Dehradun\T2\Depth (Max).tif" "Once in 2 years, 138 mm, HEC-RAS 7.0.2"</pre></li>
+    <li><b>Look at it.</b> Open the dashboard, then <b>Map layers</b>, and choose <b>HEC-RAS flood depth</b>. Upload the changed <code>layers</code> folder to GitHub to publish it.</li>
+  </ol>
+
+  <h2>Limits to state in the thesis</h2>
+  <ul class="b">
+    <li>The ground is SRTM with 30 m cells. River banks, bridges, culverts, walls and drains are not in it. HEC-RAS cannot repair that. A drone or surveyed ground model improves the result more than any setting.</li>
+    <li>River inflows are estimated from rain and upstream area. The 12 lines carry 61 of the 66 km² that drain in from outside.</li>
+    <li>Roughness and the 70% runoff share are starting values, not calibrated for Dehradun.</li>
+  </ul>
+  <h2>Manuals used</h2>
+  <ul class="b">
+    <li><a href="https://www.hec.usace.army.mil/confluence/rasdocs/r2dum/latest">HEC-RAS 2D User’s Manual</a>, US Army Corps of Engineers</li>
+    <li><a href="https://www.hec.usace.army.mil/confluence/rasdocs/rmum/latest">RAS Mapper User’s Manual</a>, US Army Corps of Engineers</li>
+  </ul>
+</main>
+</body>
+</html>

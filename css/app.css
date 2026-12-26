@@ -25,7 +25,6 @@ a { color: var(--brand); text-underline-offset: 3px; }
 .btn.main { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
 .btn.main:hover { filter: brightness(1.12); }
 .btn.wide { width: 100%; } .btn:disabled { opacity: .55; cursor: default; }
-.draft { font-size: .8125rem; font-weight: 600; padding: 2px 8px; border-radius: 4px; background: var(--warn-wash); color: var(--warn); }
 
 /* ---------------------------------------------------------------- dashboard frame */
 .app { height: 100dvh; display: grid; grid-template: var(--bar) minmax(0, 1fr) / 400px minmax(0, 1fr); }
@@ -109,7 +108,7 @@ details { margin: 12px 0; } summary { cursor: pointer; font-weight: 600; min-hei
 @media (max-width: 860px) {
   .app { grid-template: 56px 44dvh minmax(0, 1fr) 60px / minmax(0, 1fr); }
   .stage { grid-area: 2 / 1; } .panel { grid-area: 3 / 1; border-right: 0; border-top: 1px solid var(--line); padding: 16px; }
-  .tabs { position: fixed; bottom: 0; left: 0; right: 0; height: 60px; margin: 0; z-index: 5; background: var(--surface); border-top: 1px solid var(--line); } .tabs button { flex: 1; padding: 0 2px; font-size: .8125rem; white-space: normal; line-height: 1.2; border-bottom-width: 0; } .tabs button[aria-selected=true] { border-top-color: var(--brand); }
+  .tabs { position: fixed; bottom: 0; left: 0; right: 0; height: 60px; margin: 0; z-index: 5; background: var(--surface); border-top: 1px solid var(--line); } .tabs button { flex: 1 1 auto; padding: 0 4px; font-size: .8125rem; white-space: normal; line-height: 1.2; border-bottom-width: 0; } .tabs button[aria-selected=true] { border-top-color: var(--brand); }
   .legend { width: auto; max-width: 190px; right: 8px; bottom: 30px; padding: 8px 10px; font-size: .8125rem; } .legend .small { display: none; } .maptools .btn { padding: 6px 12px; } .drawer { width: calc(100% - 24px); }
   .app.flood { grid-template-rows: 56px 58dvh minmax(0, 1fr) 60px; } .app.flood .legend { bottom: auto; top: 64px; right: auto; left: 12px; } .player { left: 0; right: 0; bottom: 0; border-radius: 0; padding: 8px 12px; gap: 4px 10px; } .stats { gap: 2px 14px; } .stats b, .stats .clock b { font-size: .9375rem; } .stats .seg { margin-left: 0; } .time svg { height: 30px; } .app.flood .maplibregl-ctrl-bottom-right, .app.flood .maplibregl-ctrl-bottom-left { bottom: var(--ph, 170px); } .play { width: 44px; height: 44px; }
   .keybtn { border: 0; background: none; font-weight: 600; padding: 4px 6px; min-height: 36px; color: var(--brand); } .start .hero img { object-position: 60% 0; height: 62%; } .start .hero::after { background: linear-gradient(0deg, #0a1424 0 48%, rgb(10 20 36 / .1) 85%) !important; }
@@ -119,3 +118,14 @@ details { margin: 12px 0; } summary { cursor: pointer; font-weight: 600; min-hei
 @media print { .top, .stage, .noprint { display: none !important; } .app { display: block; height: auto; } .panel { border: 0; overflow: visible; } }
 
 summary.maplibregl-ctrl-attrib-button { min-height: 0; padding: 0; background-repeat: no-repeat; }
+
+/* save water */
+.rows .n.green { background: #12805c; } .pin.park { background: #12805c; } .pin.home.dot { width: 16px; height: 16px; border-width: 2px; }
+.seg.wide { display: flex; margin: 14px 0; } .seg.wide button { flex: 1; min-height: 44px; }
+.plainrows > li { display: grid; grid-template-columns: 34px 1fr; column-gap: 12px; padding: 12px 6px; border-bottom: 1px solid var(--line); } .plainrows .sub { color: var(--soft); }
+.bigline { color: var(--soft); } .bigline .big { font-size: 1.75rem; color: var(--ink); display: block; line-height: 1.2; }
+.panel ul.b { list-style: disc; padding-left: 20px; } .panel ul.b li { margin: 6px 0; }
+/* guide page */
+.guide figure { margin: 20px 0; } .guide figure img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; background: #fff; } .guide figcaption { color: var(--soft); font-size: .9375rem; margin-top: 6px; }
+.guide code, .guide pre { font: .9375rem/1.5 ui-monospace, Consolas, monospace; background: var(--brand-wash); border-radius: 4px; } .guide code { padding: 1px 5px; overflow-wrap: anywhere; } .guide pre { padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0; }
+.guide .small-t { width: auto; min-width: 0; margin: 8px 0; } .guide .note { max-width: 75ch; }
