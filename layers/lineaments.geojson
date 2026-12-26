@@ -1,0 +1,12 @@
+{
+"type": "FeatureCollection",
+"name": "lineaments",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "Type": "Structural Lineaments-Joint/Fracture" }, "geometry": { "type": "MultiLineString", "coordinates": [ [ [ 78.043293, 30.27331 ], [ 78.043901, 30.270691 ], [ 78.044713, 30.26393 ] ], [ [ 78.039155, 30.28613 ], [ 78.040325, 30.283577 ] ] ] } },
+{ "type": "Feature", "properties": { "Type": "Structural Lineaments-Joint/Fracture" }, "geometry": { "type": "LineString", "coordinates": [ [ 78.057822, 30.293596 ], [ 78.063686, 30.288401 ] ] } },
+{ "type": "Feature", "properties": { "Type": "Structural Lineaments-Joint/Fracture" }, "geometry": { "type": "LineString", "coordinates": [ [ 78.073949, 30.343581 ], [ 78.079259, 30.352281 ] ] } },
+{ "type": "Feature", "properties": { "Type": "Structural Lineaments-Fault" }, "geometry": { "type": "MultiLineString", "coordinates": [ [ [ 78.069538, 30.302303 ], [ 78.064911, 30.304449 ], [ 78.059613, 30.309666 ], [ 78.060836, 30.315697 ], [ 78.063851, 30.320099 ], [ 78.070469, 30.325769 ] ], [ [ 78.09146, 30.369494 ], [ 78.092292, 30.371769 ], [ 78.093963, 30.377728 ] ], [ [ 78.094725, 30.380541 ], [ 78.095553, 30.383792 ], [ 78.10083, 30.395001 ] ], [ [ 78.101698, 30.397099 ], [ 78.096449, 30.400725 ], [ 78.095145, 30.402111 ], [ 78.091803, 30.405595 ], [ 78.090329, 30.406303 ] ], [ [ 78.08995, 30.365368 ], [ 78.09114, 30.368621 ] ], [ [ 78.084033, 30.34564 ], [ 78.083939, 30.345366 ], [ 78.083737, 30.344777 ], [ 78.083626, 30.344462 ] ], [ [ 78.083698, 30.344509 ], [ 78.08407, 30.345511 ] ], [ [ 78.083896, 30.344668 ], [ 78.084095, 30.345424 ] ], [ [ 78.085262, 30.34873 ], [ 78.085935, 30.350567 ], [ 78.086688, 30.353187 ] ] ] } },
+{ "type": "Feature", "properties": { "Type": "Structural Lineaments-Joint/Fracture" }, "geometry": { "type": "LineString", "coordinates": [ [ 78.085658, 30.354543 ], [ 78.085665, 30.354553 ] ] } }
+]
+}

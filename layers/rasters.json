@@ -1,0 +1,300 @@
+{
+ "frequency": {
+  "file": "frequency.png",
+  "bounds": [
+   77.9751044,
+   30.2596861,
+   78.1108398,
+   30.4108739
+  ],
+  "classes": [
+   {
+    "c": null,
+    "label": "No signal",
+    "km2": 42.05
+   },
+   {
+    "c": "#ffe29a",
+    "label": "1 to 2 of 8 rain events",
+    "km2": 12.04
+   },
+   {
+    "c": "#fdae4b",
+    "label": "3 of 8",
+    "km2": 1.15
+   },
+   {
+    "c": "#e0600f",
+    "label": "4 to 5 of 8",
+    "km2": 0.66
+   },
+   {
+    "c": "#8a1c06",
+    "label": "6 to 8 of 8",
+    "km2": 0.18
+   }
+  ]
+ },
+ "height": {
+  "file": "height.png",
+  "bounds": [
+   77.9751993,
+   30.2597704,
+   78.110755,
+   30.4108418
+  ],
+  "classes": [
+   {
+    "c": "#08306b",
+    "label": "Less than 1 m",
+    "km2": 8.09
+   },
+   {
+    "c": "#2f78b7",
+    "label": "1 to 3 m",
+    "km2": 8.39
+   },
+   {
+    "c": "#7fb8da",
+    "label": "3 to 6 m",
+    "km2": 11.65
+   },
+   {
+    "c": "#c6dcec",
+    "label": "6 to 12 m",
+    "km2": 17.37
+   },
+   {
+    "c": "#eef3f7",
+    "label": "More than 12 m",
+    "km2": 25.14
+   }
+  ]
+ },
+ "gather": {
+  "file": "gather.png",
+  "bounds": [
+   77.9751993,
+   30.2597704,
+   78.110755,
+   30.4108418
+  ],
+  "classes": [
+   {
+    "c": "#eaf4f1",
+    "label": "Lowest fifth of the city",
+    "km2": 13.04
+   },
+   {
+    "c": "#bfe0d8",
+    "label": "",
+    "km2": 16.41
+   },
+   {
+    "c": "#7fc1b5",
+    "label": "Middle",
+    "km2": 12.21
+   },
+   {
+    "c": "#378f86",
+    "label": "",
+    "km2": 14.85
+   },
+   {
+    "c": "#0a5550",
+    "label": "Highest fifth of the city",
+    "km2": 14.13
+   }
+  ]
+ },
+ "elevation": {
+  "file": "elevation.png",
+  "bounds": [
+   77.9751993,
+   30.2597704,
+   78.110755,
+   30.4108418
+  ],
+  "classes": [
+   {
+    "c": "#f3eadb",
+    "label": "Below 620 m",
+    "km2": 11.4
+   },
+   {
+    "c": "#dcc49c",
+    "label": "620 to 660 m",
+    "km2": 24.27
+   },
+   {
+    "c": "#bb955f",
+    "label": "660 to 720 m",
+    "km2": 20.47
+   },
+   {
+    "c": "#8c6335",
+    "label": "720 to 800 m",
+    "km2": 8.24
+   },
+   {
+    "c": "#54371a",
+    "label": "Above 800 m",
+    "km2": 6.25
+   }
+  ]
+ },
+ "slope": {
+  "file": "slope.png",
+  "bounds": [
+   77.9751993,
+   30.2597704,
+   78.110755,
+   30.4108418
+  ],
+  "classes": [
+   {
+    "c": "#f4eef7",
+    "label": "Flat, under 2\u00b0",
+    "km2": 27.26
+   },
+   {
+    "c": "#d6bfe0",
+    "label": "2 to 5\u00b0",
+    "km2": 31.83
+   },
+   {
+    "c": "#ae86c2",
+    "label": "5 to 10\u00b0",
+    "km2": 7.93
+   },
+   {
+    "c": "#7d4a9c",
+    "label": "10 to 20\u00b0",
+    "km2": 2.83
+   },
+   {
+    "c": "#451a63",
+    "label": "Over 20\u00b0",
+    "km2": 0.78
+   }
+  ]
+ },
+ "buildings_share": {
+  "file": "buildings_share.png",
+  "bounds": [
+   77.9751993,
+   30.2597704,
+   78.110755,
+   30.4108418
+  ],
+  "classes": [
+   {
+    "c": "#f3f3f3",
+    "label": "Under 5%",
+    "km2": 22.39
+   },
+   {
+    "c": "#d0d3d8",
+    "label": "5 to 20%",
+    "km2": 12.51
+   },
+   {
+    "c": "#9ba3ae",
+    "label": "20 to 40%",
+    "km2": 19.56
+   },
+   {
+    "c": "#5f6b7a",
+    "label": "40 to 60%",
+    "km2": 13.31
+   },
+   {
+    "c": "#252f3d",
+    "label": "Over 60%",
+    "km2": 2.87
+   }
+  ]
+ },
+ "landcover": {
+  "file": "landcover.png",
+  "bounds": [
+   77.9751993,
+   30.2597704,
+   78.110755,
+   30.4108418
+  ],
+  "classes": [
+   {
+    "c": "#b5485d",
+    "label": "Built-up",
+    "km2": 43.64
+   },
+   {
+    "c": "#2f6b3c",
+    "label": "Trees",
+    "km2": 20.24
+   },
+   {
+    "c": "#c9a94c",
+    "label": "Shrubs",
+    "km2": 0.14
+   },
+   {
+    "c": "#b9d77e",
+    "label": "Grass",
+    "km2": 1.66
+   },
+   {
+    "c": "#f0dc8c",
+    "label": "Cropland",
+    "km2": 4.71
+   },
+   {
+    "c": "#cfc6b8",
+    "label": "Bare ground, river bed",
+    "km2": 0.24
+   },
+   {
+    "c": "#2f78b7",
+    "label": "Water",
+    "km2": 0.0
+   }
+  ]
+ },
+ "recharge": {
+  "file": "recharge.png",
+  "bounds": [
+   77.9751993,
+   30.2597704,
+   78.110755,
+   30.4108418
+  ],
+  "classes": [
+   {
+    "c": "#12805c",
+    "label": "Open and nearly flat: look here first",
+    "km2": 8.5
+   },
+   {
+    "c": "#8fcf9f",
+    "label": "Open but sloping, or partly built",
+    "km2": 9.26
+   },
+   {
+    "c": "#d9d4e6",
+    "label": "Built up: use roofs and recharge wells",
+    "km2": 41.58
+   },
+   {
+    "c": "#b08a5e",
+    "label": "Open but steep: slow the water, do not pond it",
+    "km2": 6.0
+   },
+   {
+    "c": "#2f78d0",
+    "label": "River strip: keep clear",
+    "km2": 5.3
+   }
+  ]
+ }
+}

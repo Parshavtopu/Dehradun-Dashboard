@@ -1,2 +1,30 @@
-# Dehradun Dashboard
-Dehradun Dashboard
+# Dehradun water planning
+
+A decision support system for Integrated Urban Water Management (IUWM): recharge, rainwater harvesting, parks that can hold storm water, and flooding.
+
+A static site (no build step) published with GitHub Pages: https://parshavtopu.github.io/Dehradun-Dashboard/
+
+| Page | Purpose |
+|---|---|
+| `index.html` | Get started |
+| `dashboard.html` | Waterlogging places, settlements, Save water (parks, recharge, roofs), flood test with 3D buildings, my list, tutorial |
+| `sources.html` | Source, detail and limits of every layer |
+| `hecras.html` | Steps to run HEC-RAS 2D on your own computer and show the result here |
+| `classic.html`, `admin.html` | The earlier dashboard and its upload tool. They read `data/`; the new pages read `layers/` |
+
+## Run it on your computer
+`python -m http.server 8000`, then open http://localhost:8000. 3D buildings need a server that supports range requests (GitHub Pages does); with Python use `pip install rangehttpserver` and `python -m RangeHTTPServer 8000`.
+
+## Rebuild the layers
+`python tools/open_data.py <folder>` downloads the Overture Maps files for the city.
+`python tools/slum_pockets.py "<City Development Plan pdf>" <folder>/segment.parquet` reads the 2007 slum pocket map.
+`python tools/build_layers.py "<paper work folder>" <folder>` clips and converts the December 2026 research files into `layers/`.
+`python tools/chirps_storms.py` reads CHIRPS daily rain and writes `layers/storms.json`.
+
+## Flood test
+`tools/flood.c` is the solver, compiled with `sh tools/build_solver.sh`. `node --test tests/flood.test.js` checks it against known answers. It is a simplified 2D model, not HEC-RAS; inputs for a real HEC-RAS model are in `layers/dehradun_hecras_inputs.zip`.
+
+`python tools/export_layers.py "<paper work folder>" "<output folder>"` writes every layer as GeoTIFF and GeoPackage with a source list.
+`python tools/import_hecras.py "Depth (Max).tif" "storm, version"` adds a HEC-RAS depth map to the site.
+
+Design rules are in `DESIGN.md`.

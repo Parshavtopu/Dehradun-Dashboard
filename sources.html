@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About the data | Dehradun water planning</title>
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<main class="doc">
+  <div class="topbar"><a class="btn" href="dashboard.html">‹ Back to the map</a><b>About the data</b></div>
+  <h1>Where every layer comes from</h1>
+  <p>This page lists the source, detail and limits of each layer on the map. Where something is not recorded, it says so.</p>
+  <nav class="jump" aria-label="On this page"><a href="#area">City area</a><a href="#pictures">Colour layers</a><a href="#lines">Lines and points</a><a href="#save">Save water</a><a href="#plans">Master plans</a><a href="#flood">Flood test</a><a href="hecras.html">HEC-RAS steps</a><a href="#later">Coming later</a><a href="#files">Documents and downloads</a></nav>
+
+  <h2 id="area">City area</h2>
+  <p>All results are cut to the municipal boundary used in the 2011 Census (Dehradun Municipal Corporation with outgrowths, code 800309). At that time the city was divided into 60 wards. The outline measures 70.6 km² on the map and had 5,74,840 people in 1,25,271 households.</p>
+  <ul class="b">
+    <li>The lines between the 60 wards are not in the research files, so only the outer line is drawn.</li>
+    <li>The first-stage thesis slides give 65.85 km² for the study area. The reason for the difference is being checked.</li>
+    <li>The city later grew to 100 wards. Present-day ward numbers are shown for each place, because the city uses those today.</li>
+  </ul>
+
+  <h2 id="pictures">Colour layers (raster)</h2>
+  <p>Prepared in December 2026. Unless noted, each has 29.5 m cells in WGS 84 / UTM zone 44N (EPSG:32644) and covers 80,938 cells inside the city. They are redrawn in web map projection for display; all sums use the original grid.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Layer on the map</th><th>What it shows</th><th>Source and method</th><th>Keep in mind</th></tr></thead>
+    <tbody>
+      <tr><th>Water signal after heavy rain</th><td>How many of 8 heavy rains (27 Jul 2020 to 11 Aug 2025) were followed by darker radar ground within 100 m. Cells of 10 m.</td><td>Sentinel-1 radar passes before and after each rain. Rain from the Dehradun station (NOAA ISD 42111). Compared with 37 dry-day images. Settings from ESA WorldCover 2021 and rivers in OpenStreetMap/Overture.</td><td>Not proven. Against 34 places named in reports the match was weak (AUC 0.58, where 0.5 is chance). Lorries, trains and building work can cause the same signal. The satellite passes near 06:15 or 18:15, so short waterlogging is missed.</td></tr>
+      <tr><th>Height above the nearest stream</th><td>Metres above the stream that each cell drains to (HAND).</td><td>From SRTM ground height. Streams start where 0.5 km² or more drains to a point.</td><td>Errors of a few metres are normal in 30 m data.</td></tr>
+      <tr><th>Where rain water gathers</th><td>Topographic wetness index (TWI), in five equal parts of the city.</td><td>From SRTM: land draining to a cell compared with its slope.</td><td>Shape of the ground only. It knows nothing about drains.</td></tr>
+      <tr><th>Slope of the ground</th><td>Degrees.</td><td>From SRTM.</td><td></td></tr>
+      <tr><th>Height of the ground</th><td>Metres above sea level.</td><td>SRTM 1 arc-second, tiles n30_e077 and n30_e078, surveyed in February 2000.</td><td>Includes some roofs and tree tops.</td></tr>
+      <tr><th>How built-up the ground is</th><td>Share of each cell under building outlines.</td><td>Google Open Buildings V3.</td><td>Outlines are detected by computer from satellite pictures.</td></tr>
+      <tr><th>Ground that could take rain in</th><td>Five groups: open and nearly flat (8.5 km²), open but sloping or partly built, built up, open but steep, and river strip.</td><td>Made for this site from slope, building share, land cover and distance to a stream. The rule is under <a href="#save">Save water</a>.</td><td>A first look. No soil test or present-day water depth is in it.</td></tr>
+      <tr><th>Land cover</th><td>Built-up, trees, cropland, grass and others.</td><td>File LC_class. Its codes match ESA WorldCover.</td><td>The year is not recorded in the file.</td></tr>
+    </tbody></table></div>
+  <h3>Also prepared, not shown on the map</h3>
+  <p>The same December set holds eleven more layers for the research model: northness, eastness, plan curvature, profile curvature, topographic position (TPI), distance to river, drainage density, distance to main road, and three Sentinel-2 indices from 18 May 2026 (NDVI, NDBI, MNDWI). They are left out of the map to keep it simple.</p>
+
+  <h2 id="lines">Lines, points and areas (vector)</h2>
+  <p>Layers marked Smart City were georeferenced by the author from the <a href="https://dsclgis.uk.gov.in/GIS/Home/GISPortal">Dehradun Smart City GIS portal</a>. Checked on 26 December 2026, the portal shows the present wards and 5 zones, and lists tube wells, overhead water tanks, pipelines, drains and parks. It gives layer downloads only to registered users. The date of copying is not recorded in the files.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Layer</th><th>Inside the city outline</th><th>Source</th><th>Keep in mind</th></tr></thead>
+    <tbody>
+      <tr><th>Waterlogging areas</th><td>12 built-up areas ranked, 7 river beds or open land listed apart</td><td>From the water signal layer: flagged in 4 or more of 8 rains. 24 and 25 December 2026.</td><td>2 more areas were left out because they also darken on dry days.</td></tr>
+      <tr><th>Places reported in news</th><td>34 places, 24 with dated reports</td><td>Collected for the research from dated reports, 2020 to 2026.</td><td>Points mark a junction or the centre of an area.</td></tr>
+      <tr><th>Slum settlements, named</th><td>15 of 18 in the file</td><td>Identified by the author on site visits. Eleven names also appear in the list of 118 slums in the Master Plan 2041, Part 1 (PDF page 78), prepared by MDDA with the Town and Country Planning Department.</td><td>The Master Plan gives names only, not positions. Household numbers in the file had no source, so they are not shown.</td></tr>
+      <tr><th>Slum settlements, pockets</th><td>93</td><td>City Development Plan, Dehradun (2007), Map 3.1.1. Its sources are Dehradun Nagar Nigam, the State Urban Development Agency and field visits. The symbols were read from the PDF and fitted to today’s roads.</td><td>Half of the map’s road lines fall within 17 m of today’s roads and three quarters within 58 m. The map gives no names. Some places have been upgraded since 2007. Pockets within 150 m of a named place are not repeated.</td></tr>
+      <tr><th>Parks and grounds</th><td>50, of 0.1 hectare or more</td><td>OpenStreetMap contributors, through Overture Maps, release 2026-12-16 (ODbL licence).</td><td>Volunteers map these, so some are missing. Several belong to schools or the army.</td></tr>
+      <tr><th>Water tanks</th><td>33</td><td>OpenStreetMap contributors, through Overture Maps, release 2026-12-16.</td><td>Capacity is not recorded.</td></tr>
+      <tr><th>Rivers and streams</th><td>Stream order 3 and above</td><td>Drawn from SRTM ground height (Streamsfinal).</td><td>Lines can sit tens of metres from the real channel.</td></tr>
+      <tr><th>3D buildings</th><td>2,00,846 outlines</td><td>Google Open Buildings V3.</td><td>No building heights were measured. Every building is drawn 6 m tall, only to help you find your way.</td></tr>
+      <tr><th>Wards, 100 present-day</th><td>86, whole or in part</td><td>Smart City</td><td></td></tr>
+      <tr><th>Storm drains</th><td>834 pieces</td><td>Smart City</td><td>Only part of the city is mapped. Width and depth are blank, so drains are not used in the flood test.</td></tr>
+      <tr><th>Tube wells</th><td>182</td><td>Smart City (SCADA)</td><td></td></tr>
+      <tr><th>Bus stops, sensors, waste bins, fire station</th><td>65, 39, 81 and 1</td><td>Smart City</td><td></td></tr>
+      <tr><th>Main roads</th><td>16 lines</td><td>Drawn by hand for the research</td><td>Main roads only.</td></tr>
+    </tbody></table></div>
+
+  <h2 id="save">How the Save water figures are made</h2>
+  <h3>Parks that hold storm water</h3>
+  <ul class="b">
+    <li><b>Room:</b> the area of the park times 30 cm. The 30 cm is an assumption for a shallow hollow that people can still use when dry.</li>
+    <li><b>Rain arriving:</b> the land that drains to the park, from ground height, times 138 mm of rain (once in 2 years) with 70% running off. A stream that passes through is not counted.</li>
+    <li><b>Order:</b> by the smaller of the two, because a park cannot hold more than its room or more than reaches it.</li>
+  </ul>
+  <h3>Ground that could take rain in</h3>
+  <ul class="b">
+    <li><b>Open and nearly flat:</b> buildings cover under 10% of the cell, slope is 3° or less, and the land cover is not built-up.</li>
+    <li><b>Open but sloping, or partly built:</b> buildings under 30% and slope 6° or less. <b>Steep:</b> over 6°. <b>Built up:</b> the rest.</li>
+    <li><b>River strip:</b> within 30 m of a stream and under 1 m above it.</li>
+    <li>These limits are the author’s starting choice, not a published standard. They will be replaced by an expert-weighted (AHP) map when soil and groundwater layers are ready.</li>
+    <li>Water depth and rock type in the text come from the <a href="https://cgwb.gov.in/sites/default/files/2022-10/dehradun.pdf">Central Ground Water Board brochure for Dehradun district</a> (2011, with data of 2006 to 2008).</li>
+  </ul>
+  <h3>Rain from roofs</h3>
+  <ul class="b">
+    <li><b>Roof area:</b> 1,704.6 hectares of building outlines inside the city (Google Open Buildings V3).</li>
+    <li><b>Rain:</b> 2,028 mm, the average June to September total, 1998 to 2025 (CHIRPS v3.0).</li>
+    <li><b>Share collected:</b> 80%. Published values for roofs run from 70 to 90% (<a href="https://www.indiawaterportal.org/articles/chapter-3-catchments">India Water Portal</a>).</li>
+    <li>All roofs together would give about 2.8 crore m³ in a monsoon. No city reaches that, so the page starts at 25% of roofs.</li>
+  </ul>
+
+  <h2 id="plans">Master plans</h2>
+  <p>These are pictures from the plan documents, shown for reference. They are not yet map layers.</p>
+  <div class="plans">
+    <figure><a href="layers/plans/master-plan-2025.jpg"><img src="layers/plans/master-plan-2025.jpg" loading="lazy" alt="Current plan: Dehradun Master Plan 2025, proposed land use map"></a><figcaption><b>Current plan: Master Plan 2025</b><br>Land use map, Map 12-1 in Master Plan 2041, Part 1 (PDF page 143).</figcaption></figure>
+    <figure><a href="layers/plans/master-plan-2041.jpg"><img src="layers/plans/master-plan-2041.jpg" loading="lazy" alt="Proposed plan: Dehradun Master Plan 2041, proposed land use map"></a><figcaption><b>Proposed plan: Master Plan 2041</b><br>Land use map, Map 4-1 in Master Plan 2041, Part 2 (PDF page 46).</figcaption></figure>
+  </div>
+  <h3>What the proposed plan says about water</h3>
+  <div class="scroll"><table><thead><tr><th>Beside a</th><th>Keep clear of building</th></tr></thead><tbody>
+    <tr><th>Main river, from the bank or highest water level</th><td>50 m</td></tr><tr><th>Primary drain</th><td>35 m</td></tr><tr><th>Secondary drain</th><td>25 m</td></tr><tr><th>Tertiary drain</th><td>15 m</td></tr><tr><th>Pond or lake</th><td>10 m</td></tr></tbody></table></div>
+  <p class="small" style="margin-top:8px">Master Plan 2041, Part 2, PDF page 49. The space is for trees, open land and parks. Check the final notified plan before using these distances.</p>
+
+  <h2 id="flood">How the flood test works</h2>
+  <p>The test solves 2D surface flow on the 29.5 m ground grid of the city plus about 590 m around it: 1,25,920 cells. It uses a simplified form of the shallow water equations (local inertial; Bates and others 2010, de Almeida and others 2012). It is <b>not HEC-RAS</b>, but a full HEC-RAS 2D model can be built from the files below. <a href="hecras.html">Steps for HEC-RAS</a>.</p>
+  <h3>What goes in</h3>
+  <ul class="b">
+    <li><b>Ground:</b> the December height layer. Height bumps that block streams were cut through, and small pits were filled. In 30 m data most pits are errors and would show as false ponds. This also means the test shows rivers and nalas, not water standing in a street.</li>
+    <li><b>Rain totals:</b> CHIRPS v3.0 satellite and gauge rain, June to September 1998 to 2025, averaged over the nine cells (about 5 km each) that cover Dehradun. The largest day of each year was fitted with a Gumbel curve. Once in 2 years is 138 mm (likely range 128 to 149), once in 10 years 191 mm (170 to 214), once in 25 years 218 mm (190 to 248). <a href="layers/chirps_daily_city.csv" download>Daily values</a>, <a href="layers/storms.json">results</a>.</li>
+    <li><b>Limits of this rain:</b> CHIRPS makes daily rain by splitting 5-day totals, so single days are uncertain. On 11 August 2025 it gives 149 mm where the station measured 130 mm in 24 hours, but for most other storms in the study it is lower than the station. Use long station records from IMD before any design work.</li>
+    <li><b>Rain over time:</b> the day's total falls in 12 hours, evenly over the city, rising to a peak 40% of the way through. In the station records for the study storms, most of the day's rain fell within 12 hours. The shape is an assumption.</li>
+    <li><b>Runoff:</b> 70% of the rain by default. This is an assumption you can change.</li>
+    <li><b>Rivers from outside:</b> 66 km² of hills and land drain into the area at 34 points, including the Rispana (8.7 km²). The same rain falls there and arrives with a delay of about one hour. Real river flow records were not available.</li>
+    <li><b>Roughness (Manning’s n):</b> built-up 0.08, trees 0.10, cropland 0.045, grass 0.04, bare ground 0.03, streams 0.04. Textbook starting values, not calibrated.</li>
+    <li><b>Leaving the city:</b> water flows out freely at the edge.</li>
+  </ul>
+  <h3>What was checked</h3>
+  <ul class="b">
+    <li>The solver matches known answers: still water stays still, water is neither made nor lost, flow on a slope reaches the Manning depth within 1%, and rain on a slope drains as theory says within 5%.</li>
+    <li>It does <b>not</b> match the 34 reported waterlogging places better than chance. That is expected, because those are mostly street and drain problems that this ground data cannot show. Use the Waterlogging list for streets and the flood test for rivers.</li>
+    <li>It has not been compared with a measured flood depth. None was available.</li>
+  </ul>
+  <h3>What would make it reliable</h3>
+  <p>A drone or surveyed ground model, river cross-sections, measured river flow, and drain sizes.</p>
+
+  <h2 id="later">Coming later</h2>
+  <p>The thesis plans 45 layers. These groups are still being prepared: groundwater stress, wells and lab-tested points, sewer network, water supply network, soil, and land use for 2015 and 2024.</p>
+
+  <h2 id="files">Documents and downloads</h2>
+  <ul class="b">
+    <li><a href="layers/dehradun_hecras_inputs.zip" download>HEC-RAS inputs</a>: terrain, 2D area, land cover, roughness table, river inflow points and steps</li>
+    <li><a href="layers/areas.geojson" download>Waterlogging areas</a> and <a href="layers/reported_places.geojson" download>reported places</a> (GeoJSON)</li>
+    <li>Dehradun Master Plan 2041, Part 1 (Study and Analysis) and Part 2 (Proposal)</li>
+    <li>City Development Plan, Dehradun, Uttaranchal Urban Development Project, 2007</li>
+    <li>Central Ground Water Board, Dehradun district ground water brochure, 2011</li>
+    <li>IMD monsoon report 2025, Uttarakhand</li>
+    <li>First-stage thesis presentation, October 2026</li>
+  </ul>
+  <p class="small" style="margin-top:16px">Background maps: OpenStreetMap contributors and CARTO. Satellite pictures: Esri. The old version of the dashboard is <a href="classic.html">still available</a>.</p>
+</main>
+</body>
+</html>
