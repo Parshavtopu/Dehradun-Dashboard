@@ -36,10 +36,11 @@ Noto Sans, one family, weights 400, 600 and 700. It covers Hindi in the same des
 ## Layout
 - Laptop: sections across the top, the layer panel fixed at the left (296 px), the map, and the data panel at the right (380 px). The layer panel can be hidden; the map key then moves onto the map.
 - Layer panel: base map, then folding groups (Surface, Water, Waterlogging, City). An active layer opens its key and its own transparency slider. Surfaces start at 30%, overlays at 0%.
+- Pop-ups: every marker, point, drain and ward opens a card on the map with its type, name and figures. Details opens the full record at the right.
 - Map tools at the top right: zoom, north, full extent, measure, full screen, map image. Coordinates sit beside the scale bar.
 - The arrangement follows the Gwalior City Water Information Network of NIUA and UNESCO (iuwm.niua.in).
 - Phone: map on top, panel below, tabs along the bottom edge.
 - The flood simulation turns dark so that water is the brightest thing on screen, as in the reference video.
 
 ## Motion
-Only answers to an action: flying to a place, playing the flood, moving between tutorial steps. Respects "reduce motion".
+Only answers to an action: flying to a place, playing the flood, moving between tutorial steps. Flow lines in the flood simulation move all the time, because the movement is the data: white `#ffffff` for surface water, green `#5dffdc` for storm drains. Respects "reduce motion" (flow lines become still streaks).

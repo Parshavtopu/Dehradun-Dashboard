@@ -22,7 +22,7 @@ A static site (no build step) published with GitHub Pages: https://parshavtopu.g
 `python tools/chirps_storms.py` reads CHIRPS daily rain and writes `layers/storms.json`.
 
 ## Flood simulation
-`tools/flood.c` is the solver, compiled with `sh tools/build_solver.sh`. `node --test tests/flood.test.js` checks it against known answers. It is a simplified 2D model, not HEC-RAS; inputs for a real HEC-RAS model are in `layers/dehradun_hecras_inputs.zip`.
+`tools/flood.c` is the solver, compiled with `sh tools/build_solver.sh`. `node --test tests/flood.test.js` checks it against known answers. `python tools/drain_network.py` turns the mapped drains into a one-way network (`layers/drain_network.json`) and adds figures to each ward; run it after the other layer tools. `js/flow-lines.js` draws the moving lines. It is a simplified 2D model, not HEC-RAS; inputs for a real HEC-RAS model are in `layers/dehradun_hecras_inputs.zip`.
 
 `python tools/export_layers.py "<paper work folder>" "<output folder>"` writes every layer as GeoTIFF and GeoPackage with a source list.
 `python tools/import_hecras.py "Depth (Max).tif" "storm, version"` adds a HEC-RAS depth map to the site.

@@ -14,8 +14,8 @@
   function load(u) { return fetch(L + u).then(function (r) { if (!r.ok) throw new Error('Could not load ' + u); return r.json(); }); }
   function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('ddn.' + k)); localStorage.setItem('ddn.' + k, JSON.stringify(v)); } catch (e) { return null; } }
 
-  var S = { tab: 'water', others: false, open: null, pics: {}, base: 'street', fade: {}, fold: { risk: 0, city: 1 }, dock: store('dock') !== 0, on: { streams: 1, areas: 1, buildings: 1 }, list: store('list') || [], sim: null, view: 'now', t: 0, storm: 'two', rain: 138, hours: 12, runoff: 70, part: 'parks', harvest: 25, all: false };
-  var D = {}, map, pins = [], popup;
+  var S = { tab: 'water', others: false, open: null, pics: {}, base: 'street', fade: {}, fold: { risk: 0, city: 1 }, dock: store('dock') !== 0, on: { streams: 1, areas: 1, buildings: 1 }, list: store('list') || [], sim: null, view: 'now', t: 0, storm: 'two', rain: 138, hours: 12, runoff: 70, drain: 0.6, flow: true, part: 'parks', harvest: 25, all: false };
+  var D = {}, map, pins = [], popup, flowing, NONE = { type: 'FeatureCollection', features: [] };
 
   /* ------------------------------------------------------------ what can be shown */
   var PICTURES = [['frequency', 'Waterlogging signal'], ['height', 'Height above stream'], ['gather', 'Wetness index'], ['slope', 'Slope'], ['elevation', 'Elevation'], ['buildings_share', 'Building cover'], ['landcover', 'Land cover'], ['recharge', 'Recharge screening'], ['hecras', 'HEC-RAS flood depth'], ['none', 'None']];
@@ -59,14 +59,14 @@
     var pan = function (dz, north) { return function () { move('easeTo', { zoom: Math.max(8.5, Math.min(18.5, map.getZoom() + dz)), pitch: north ? 0 : map.getPitch(), bearing: north ? 0 : map.getBearing(), duration: 300 }); return map; }; };
     map.zoomIn = pan(1); map.zoomOut = pan(-1); map.resetNorthPitch = pan(0, true);      // the + - and compass buttons
     map.on('error', function () { /* a missing background tile must not stop the work: the relief shows instead */ });
-    map.on('style.load', function () { S.ready = true; canvasLayer(); refresh(); });
+    map.on('style.load', function () { S.ready = true; canvasLayer(); map.addSource('pick', { type: 'geojson', data: NONE }); map.addLayer({ id: 'pick', type: 'line', source: 'pick', paint: { 'line-color': '#e08a00', 'line-width': 3 } }); refresh(); });
     map.on('click', clicked); var at = document.querySelector('.maplibregl-ctrl-attrib'); if (at) { at.classList.remove('maplibregl-compact-show'); at.removeAttribute('open'); } map.on('moveend', markSoon); map.on('sourcedata', function (e) { if (e.sourceId === 'buildings') markSoon(); }); ['pointerdown', 'wheel'].forEach(function (k) { map.getCanvasContainer().addEventListener(k, function () { cancelAnimationFrame(flight); S.flying = false; }, { passive: true }); }); map.on('idle', markWet);
     ['areafill', 'parkfill'].forEach(function (k) { map.on('mouseenter', k, function () { map.getCanvas().style.cursor = 'pointer'; }); map.on('mouseleave', k, function () { map.getCanvas().style.cursor = ''; }); });
   }
   function show(id, on) { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'); }
   function home() {
     var flood = S.tab === 'flood', small = innerWidth < 861, side = small ? 12 : 30;
-    var pad = { top: small ? 60 : 30, left: side, right: side, bottom: flood && S.sim ? $('player').offsetHeight + 40 : side };
+    var pad = { top: small ? 60 : 30, left: side, right: side, bottom: side };
     map.resize(); var c = map.cameraForBounds(D.box, { padding: pad, bearing: 0 });
     if (c) move('easeTo', { center: c.center, zoom: c.zoom, pitch: flood ? 20 : 0, bearing: 0, duration: 800 });
   }
@@ -91,8 +91,8 @@
     Object.keys(THINGS).forEach(function (k) { if (!THINGS[k][2]) return; if (S.on[k]) thing(k); show('t_' + k, !!S.on[k]); });
     show('bldflat', !flood && (S.on.buildings || S.tab === 'save' && S.part === 'roofs')); show('bld3d', flood && !!S.on.buildings); show('water', flood && !!S.sim); show('t_reported', !!S.on.reported);
     if (!flood !== !S.was3d) { S.was3d = flood; map.setTerrain(flood ? { source: 'dem', exaggeration: 1 } : null); move('easeTo', { pitch: flood ? map.getZoom() > 13 ? 55 : 20 : 0, bearing: 0, duration: 800 }); }
-    $('player').hidden = !(flood && S.sim);
-    Object.keys(S.fade).forEach(fade); makePins(); legend(); drawer(); count();
+    $('player').hidden = !(flood && S.sim); var low = flood && S.sim ? $('player').offsetHeight + 8 : 0; if (map.getPadding().bottom !== low) map.setPadding({ top: 0, left: 0, right: 0, bottom: low });      // the player covers the foot of the map
+    if (flowing) flowing.show(flood && !!S.sim && S.flow); Object.keys(S.fade).forEach(fade); makePins(); legend(); drawer(); count();
   }
   function count() { $('count').textContent = S.list.length; $('count').classList.toggle('zero', !S.list.length); }
   function view() { return S.tab === 'save' ? S.part : S.tab === 'homes' ? 'homes' : 'water'; }      // each section remembers its own surface
@@ -102,7 +102,7 @@
   function fade(k) {
     var o = 1 - faded(k) / 100, set = function (id, prop, v) { if (map.getLayer(id)) map.setPaintProperty(id, prop, v); };
     if (D.rasters[k]) return set('p_' + k, 'raster-opacity', o);
-    if (k === 'water') return set('water', 'raster-opacity', o);
+    if (k === 'water') return set('water', 'raster-opacity', o); if (k === 'flow') { if (flowing) flowing.canvas.style.opacity = o; return; }
     if (k === 'streams') return set('streams', 'line-opacity', o);
     if (k === 'areas') { set('areas', 'line-opacity', o); return set('areafill', 'fill-opacity', 0.12 * o); }
     if (k === 'parks') { set('parks', 'line-opacity', o); return set('parkfill', 'fill-opacity', 0.45 * o); }
@@ -113,9 +113,9 @@
   function makePins() {
     pins.forEach(function (p) { p.remove(); }); pins = [];
     var add = function (f, cls, text, title, go) { var b = el('button.pin' + cls, { title: title, 'aria-label': title, onclick: function (e) { e.stopPropagation(); go(); } }, text); pins.push(new maplibregl.Marker({ element: b }).setLngLat(f).addTo(map)); };
-    if (S.tab === 'water' || S.tab === 'list') D.areas.features.forEach(function (f) { var p = f.properties; if (p.group !== 'built' && !(S.others && p.group !== 'dropped') || S.tab === 'list' && !inList(p.name)) return; add([p.lon, p.lat], (p.events < 6 ? '.e4' : '') + (S.open === f ? '.sel' : ''), p.rank || '•', p.name, function () { openArea(f); }); });
-    if (S.tab === 'save' && S.part === 'parks' || S.tab === 'list') D.parks.features.forEach(function (f, i) { var a = f.properties; if (S.tab === 'list' ? !inList(a.name) : i >= 15 && S.open !== f) return; add([a.lon, a.lat], '.park' + (S.open === f ? '.sel' : ''), S.tab === 'list' ? '•' : i + 1, a.name, function () { openPark(f); }); });
-    if (S.tab === 'homes' || S.tab === 'list') D.homes.features.forEach(function (f) { if (S.tab === 'list' && !inList(f.properties.name)) return; add(f.geometry.coordinates, '.home' + (f.properties.source === 'cdp' ? '.dot' : '') + (S.open === f ? '.sel' : ''), f.properties.source === 'cdp' ? '' : icon('homes'), f.properties.name, function () { openHome(f); }); });
+    if (S.tab === 'water' || S.tab === 'list') D.areas.features.forEach(function (f) { var p = f.properties; if (p.group !== 'built' && !(S.others && p.group !== 'dropped') || S.tab === 'list' && !inList(p.name)) return; add([p.lon, p.lat], (p.events < 6 ? '.e4' : '') + (S.open === f ? '.sel' : ''), p.rank || '•', p.name, function () { areaCard(f); }); });
+    if (S.tab === 'save' && S.part === 'parks' || S.tab === 'list') D.parks.features.forEach(function (f, i) { var a = f.properties; if (S.tab === 'list' ? !inList(a.name) : i >= 15 && S.open !== f) return; add([a.lon, a.lat], '.park' + (S.open === f ? '.sel' : ''), S.tab === 'list' ? '•' : i + 1, a.name, function () { parkCard(f); }); });
+    if (S.tab === 'homes' || S.tab === 'list') D.homes.features.forEach(function (f) { if (S.tab === 'list' && !inList(f.properties.name)) return; add(f.geometry.coordinates, '.home' + (f.properties.source === 'cdp' ? '.dot' : '') + (S.open === f ? '.sel' : ''), f.properties.source === 'cdp' ? '' : icon('homes'), f.properties.name, function () { homeCard(f); }); });
   }
   function legend() {
     var b = $('legend'), flood = S.tab === 'flood'; b.replaceChildren(); if (innerWidth >= 861 && S.dock) { b.hidden = true; return; }
@@ -145,7 +145,7 @@
       return el('div.layer' + (on ? '.on' : ''), {}, el('label.pick', {}, el('input', { type: 'radio', name: 'pic', checked: on, 'data-k': 'p-' + k, onchange: function () { S.pics[view()] = k; refresh(); } }), el('span', {}, p[1]), !on && r && el('span.ramp', {}, r.classes.filter(function (c) { return c.c; }).map(function (c) { return el('i', { style: 'background:' + c.c }); }))),
         on && r && el('div.key', {}, el('div.unit', {}, el('span', {}, UNIT[k] || r.note), el('span', {}, 'km²')), classKey(r), slider(k, p[1])));
     })));
-    else if (S.sim) b.append(group('surface', 'Water depth', '', el('div.layer.on', {}, el('div.key', {}, depthKey(), slider('water', 'Water depth')))));
+    else if (S.sim) b.append(group('surface', 'Water depth', '', [el('div.layer.on', {}, el('div.key', {}, depthKey(), slider('water', 'Water depth'))), flowRow()]));
     GROUPS.forEach(function (g) {
       var ks = g[2].filter(function (k) { return !flood || !/areas|parks/.test(k) && !(k === 'streams' && S.sim); }); if (!ks.length) return;
       var held = function (k) { return S.tab === 'save' && (k === 'parks' && S.part === 'parks' || k === 'buildings' && S.part === 'roofs'); }, n = ks.filter(function (k) { return S.on[k] || held(k); }).length;
@@ -157,8 +157,12 @@
     });
     b.scrollTop = top; if (had) { var f = b.querySelector('[data-k="' + had + '"]'); if (f) f.focus({ preventScroll: true }); }
   }
+  function flowRow() {
+    var t = toggle('Flow lines', S.flow, function (v) { S.flow = v; refresh(); }); t.prepend(el('i.line.onmap', { style: 'color:#fff' })); t.querySelector('input').dataset.k = 't-flow';
+    return el('div.layer' + (S.flow ? '.on' : ''), {}, t, S.flow && el('ul.key', {}, el('li', {}, el('i.line.onmap', { style: 'color:#fff' }), 'Surface water'), S.sim.s.drain ? el('li', {}, el('i.line.onmap', { style: 'color:#5dffdc' }), 'Water in storm drains') : null), S.flow && slider('flow', 'Flow lines'));
+  }
   function dock(open) { S.dock = open; if (innerWidth >= 861) store('dock', open ? 1 : 0); $('app').classList.toggle('nodock', !open); $('layersBtn').hidden = open && innerWidth >= 861; $('layersBtn').setAttribute('aria-expanded', open); if (S.ready) legend(); }
-  function resetLayers() { S.pics = {}; Object.keys(S.fade).forEach(function (k) { delete S.fade[k]; fade(k); }); S.on = { streams: 1, areas: 1, buildings: 1 }; S.base = 'street'; refresh(); }
+  function resetLayers() { S.pics = {}; Object.keys(S.fade).forEach(function (k) { delete S.fade[k]; fade(k); }); S.on = { streams: 1, areas: 1, buildings: 1 }; if (S.sim && S.sim.s.drain) S.on.drains = 1; S.flow = true; S.base = 'street'; refresh(); }
 
   /* ------------------------------------------------------------ measure and picture */
   var R0 = 6371008.8, rad = Math.PI / 180;
@@ -183,7 +187,7 @@
       Object.keys(THINGS).forEach(function (q) { if (S.on[q] && q !== 'buildings' && !(flood && /areas|parks|streams/.test(q))) key.push([THINGS[q][1], THINGS[q][0]]); });
       if (S.tab === 'homes') key.push(['#14467c', 'Slum settlements']); if (S.tab === 'water') key.push(['#8a1c06', 'Ranked area, 6 to 8 events'], ['#c94f0a', 'Ranked area, 4 to 5 events']); if (view() === 'parks') key.push(['#12805c', 'Ranked parks and grounds']);
       x = out.getContext('2d'); x.font = 13 * k + 'px "Noto Sans", sans-serif'; var px = 16 * k, py = 0, spots = key.map(function (q) { var w = x.measureText(q[1]).width + 44 * k; if (px + w > W) { px = 16 * k; py += 24 * k; } var at = [px, py]; px += w; return at; });
-      var H = (key.length ? py + 24 * k : 0) + 74 * k; out.width = W; out.height = c.height + H; x.drawImage(c, 0, 0);
+      var H = (key.length ? py + 24 * k : 0) + 74 * k; out.width = W; out.height = c.height + H; x.drawImage(c, 0, 0); if (flood && S.sim && S.flow) { x.globalAlpha = 1 - faded('flow') / 100; x.drawImage(flowing.canvas, 0, 0, W, c.height); x.globalAlpha = 1; }
       var o = c.getBoundingClientRect(); document.querySelectorAll('#map .pin').forEach(function (e) { var b = e.getBoundingClientRect(), cs = getComputedStyle(e), n = b.width / 2 * k, X = (b.left - o.left) * k + n, Y = (b.top - o.top) * k + n; x.beginPath(); x.arc(X, Y, n, 0, 7); x.fillStyle = '#fff'; x.fill(); x.beginPath(); x.arc(X, Y, n - 2 * k, 0, 7); x.fillStyle = cs.backgroundColor; x.fill(); x.fillStyle = '#fff'; x.font = '700 ' + 13 * k + 'px "Noto Sans", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(e.textContent, X, Y); });
       x.fillStyle = '#fff'; x.fillRect(0, c.height, W, H); x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillStyle = '#12233d'; x.font = '700 ' + 16 * k + 'px "Noto Sans", sans-serif'; var y0 = c.height + 22 * k;
       x.fillText('Dehradun: ' + (flood ? S.sim ? 'simulated water depth' : 'flood simulation' : r ? PICTURES.find(function (q) { return q[0] === picture(); })[1].toLowerCase() : { parks: 'storm storage in parks', roofs: 'rooftop rainwater' }[view()] || 'map'), 16 * k, y0);
@@ -196,17 +200,68 @@
   function toggle(text, on, go, colour) { return el('label.toggle', {}, colour && el('i.dot', { style: 'background:' + colour }), el('span', {}, text), el('input', { type: 'checkbox', role: 'switch', checked: on, onchange: function (e) { go(e.target.checked); } })); }
   function clicked(e) {
     if (S.rule) { S.rule.pts.push([e.lngLat.lng, e.lngLat.lat]); ruled(); return; }
-    if (S.tab === 'flood') { if (S.sim) pointInfo(e.lngLat); return; }
-    var pts = Object.keys(THINGS).map(function (k) { return 't_' + k; }).filter(function (k) { return map.getLayer(k) && !/drains|wards|roads/.test(k); });
+    var flood = S.tab === 'flood', pts = Object.keys(THINGS).filter(function (k) { return S.on[k] && map.getLayer('t_' + k) && !/drains|wards|roads/.test(k); }).map(function (k) { return 't_' + k; });
     var f = pts.length && map.queryRenderedFeatures([[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]], { layers: pts })[0];
-    if (f) { var p = f.properties; pop(f.geometry.coordinates, el('b', {}, p.name || THINGS[f.layer.id.slice(2)][0]), el('div', {}, p.dates ? 'Reported ' + p.dates : 'reports' in p ? 'Reported, undated' : 'lpm' in p && p.lpm ? 'Tube well, ' + fmt(p.lpm) + ' litres per minute' : THINGS[f.layer.id.slice(2)][0])); return; }
-    if (S.tab === 'save' && S.part === 'roofs') { f = map.getZoom() >= 14 && map.queryRenderedFeatures(e.point, { layers: ['bldflat'] })[0]; if (f) roofInfo(e.lngLat, f.properties.m2); return; }
-    f = map.queryRenderedFeatures(e.point, { layers: ['parkfill'] })[0]; if (f) { openPark(D.parks.features.find(function (x) { return x.properties.lon === f.properties.lon && x.properties.lat === f.properties.lat; })); return; }
+    if (f) { thingCard(f.layer.id.slice(2), f.properties, f.geometry.coordinates); return; }
+    f = S.on.drains && map.getLayer('t_drains') && map.queryRenderedFeatures([[e.point.x - 5, e.point.y - 5], [e.point.x + 5, e.point.y + 5]], { layers: ['t_drains'] })[0]; if (f) { drainCard(f.properties, e.lngLat); return; }
+    if (flood && S.sim) { pointInfo(e.lngLat); return; } if (flood) { wardCard(e.lngLat); return; }
+    if (S.tab === 'save' && S.part === 'roofs') { f = map.getZoom() >= 14 && map.queryRenderedFeatures(e.point, { layers: ['bldflat'] })[0]; if (f) { roofInfo(e.lngLat, f.properties.m2); return; } }
+    f = map.queryRenderedFeatures(e.point, { layers: ['parkfill'] })[0]; if (f) { parkCard(D.parks.features.find(function (x) { return x.properties.lon === f.properties.lon && x.properties.lat === f.properties.lat; }), e.lngLat); return; }
     f = S.on.areas && map.queryRenderedFeatures(e.point, { layers: ['areafill'] })[0];
-    if (f) { if (f.properties.group !== 'built') S.others = true; setTab('water', true); openArea(D.areas.features.find(function (x) { return x.properties.name === f.properties.name; })); return; }
-    f = map.getLayer('t_wards') && S.on.wards && map.queryRenderedFeatures(e.point, { layers: ['t_wards'] })[0]; if (f) pop(e.lngLat, el('b', {}, 'Ward ' + f.properties.ward_no + ', ' + f.properties.ward_name));
+    if (f) { areaCard(D.areas.features.find(function (x) { return x.properties.name === f.properties.name; }), e.lngLat); return; }
+    wardCard(e.lngLat);
   }
-  function pop(at) { if (popup) popup.remove(); popup = new maplibregl.Popup({ maxWidth: '290px' }).setLngLat(at).setDOMContent(el.apply(null, ['div', {}].concat([].slice.call(arguments, 1)))).addTo(map); }
+  /* pop-ups on the map: name, type, figures, and what can be done next */
+  function card(at, kind, name, rows, buttons) { pop(at, el('p.pk', {}, kind), el('b', {}, name), facts(rows), buttons); }
+  function details(go) { return el('button.btn.main', { onclick: go }, 'Details'); }
+  function saver(name, kind, why, at) { return listBtn(name, kind, why, at, true); }
+  function tester(at) { return el('button.btn.sq', { title: 'Simulate flood', 'aria-label': 'Simulate flood here', onclick: function () { testAt(at); } }, icon('wave')); }
+  function areaCard(f, at) {
+    var a = f.properties, c = [a.lon, a.lat];
+    card(at || c, a.group === 'built' ? 'Waterlogging area' + (a.rank ? ', rank ' + a.rank : '') : a.group === 'river' ? 'River bed' : 'Open land', a.name, [['Events with signal', a.events + ' of 8'], ['Ward', a.wards], ['Area', a.ha + ' ha'], ['Buildings', fmt(a.buildings)], ['Height above stream', a.above_stream + ' m']],
+      el('div.acts3', {}, details(function () { if (a.group !== 'built') S.others = true; openArea(f); }), saver(a.name, 'Waterlogging signal', a.events + ' of 8 events, ward ' + a.wards, c), tester(c)));
+  }
+  function homeCard(f) {
+    var h = f.properties, c = f.geometry.coordinates, w = wardAt(c);
+    card(c, 'Slum settlement', h.name, [['Height above stream', h.above_stream.toFixed(1) + ' m'], ['Distance to stream', dist(h.to_stream)], ['Waterlogging signal', h.events == null ? 'No data' : h.events + ' of 8 events'], w && ['Ward', w.properties.ward_no + ', ' + w.properties.ward_name], ['Source', h.source === 'cdp' ? 'City plan, 2007' : 'Site visit']],
+      el('div.acts3', {}, details(function () { openHome(f); }), saver(h.name, 'Slum settlement', h.above_stream + ' m above stream', c), tester(c)));
+  }
+  function parkCard(f, at) {
+    var a = f.properties, c = [a.lon, a.lat];
+    card(at || c, a.kind === a.name ? 'Park or ground' : a.kind, a.name, [['Area', a.ha + ' ha'], ['Storage, 138 mm storm', vol(held(a))], ['Inflow', vol(a.arrives)], ['Catchment', a.uphill_ha + ' ha']], el('div.acts3', {}, details(function () { openPark(f); }), saver(a.name, 'Park storage', vol(held(a)), c)));
+  }
+  function thingCard(k, p, at) {
+    var w = wardAt(at), one = { tubewells: 'Tube well', tanks: 'Water tank', reported: 'Waterlogging reported in news', sensors: 'Environment sensor', buses: 'Bus stop', bins: 'Waste containers', fire: 'Fire station' }[k];
+    card(at, one, p.name || one, [k === 'tubewells' && ['Discharge', +p.lpm ? fmt(p.lpm) + ' litres/min' : 'Not recorded'], k === 'tanks' && ['Type', p.class === 'water_tower' ? 'Overhead' : 'Storage tank'], k === 'tanks' && ['Capacity', 'Not recorded'], k === 'reported' && ['Dated reports', p.reports || 'None'], k === 'reported' && p.dates && ['Dates', p.dates.split('; ').join(', ')], k === 'bins' && ['Containers', p.bins], w && ['Ward', w.properties.ward_no + ', ' + w.properties.ward_name]]);
+  }
+  function drainCard(p, at) {
+    var rows = [['Mapped length', p.m ? dist(p.m) : 'Not recorded'], ['Width and depth', 'Not recorded']], g = cellAt(at), m = S.sim;
+    if (S.tab === 'flood' && m && m.max && m.s.drain && g) {
+      var best = -1, bd = 1e9, i, L = D.net.links, W = D.sim.cols; for (i = 0; i < L.length; i += 3) { var dd = Math.hypot(L[i] % W - g.c, Math.floor(L[i] / W) - g.r); if (dd < bd) { bd = dd; best = i / 3; } }
+      if (bd < 1.6) { var top = 0; m.frames.forEach(function (f) { if (f.drain) top = Math.max(top, f.drain[0][best]); }); rows.push(['Size in simulation', size(m.s.drain) + ' (assumed)'], ['Peak flow', top < 0.01 ? 'Under 0.01 m³/s' : top.toFixed(2) + ' m³/s']); }
+    }
+    card(at, 'Storm drain', p.stw_name || 'Type not recorded', rows);
+  }
+  function wardAt(at) {
+    var c = at.lng === undefined ? at : [at.lng, at.lat], hit = function (r) { var n = false; for (var i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > c[1] !== r[j][1] > c[1] && c[0] < (r[j][0] - r[i][0]) * (c[1] - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) n = !n; return n; };
+    return D.wards.features.find(function (f) { var g = f.geometry; return (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).some(function (p) { return hit(p[0]) && !p.slice(1).some(hit); }); });
+  }
+  function wardCard(at) {
+    var f = wardAt(at); if (!f) { if (popup) popup.remove(); return; } var w = f.properties;
+    card(at, 'Ward ' + w.ward_no, w.ward_name, [['Area in study boundary', w.km2.toFixed(2) + ' km²'], ['Median elevation', w.elev + ' m'], ['Buildings', fmt(w.buildings)], ['Roof area', w.roof_ha + ' ha'], ['Waterlogging signal area', w.signal_ha ? w.signal_ha + ' ha' : 'None'], ['Reported in news', w.reports], ['Slum settlements', w.homes], ['Parks over 0.1 ha', w.parks], ['Tube wells', w.wells], ['Mapped storm drains', w.drain_km ? w.drain_km + ' km' : 'None']]);
+    map.getSource('pick').setData(f); popup.on('close', function () { map.getSource('pick').setData(NONE); });
+  }
+  function pop(at) {
+    if (popup) popup.remove(); var body = el.apply(null, ['div', {}].concat([].slice.call(arguments, 1))), gone = [];
+    if (innerWidth < 861) {          // on a phone the map is too small for a pop-up, so the card sits at the bottom of the screen
+      var box = el('div.sheet', { role: 'dialog', 'aria-label': 'Map details' }, body, el('button.icb', { 'aria-label': 'Close', onclick: function () { popup.remove(); } }, icon('x'))); $('app').append(box); map.getSource('spot') || map.addSource('spot', { type: 'geojson', data: NONE }); var c = maplibregl.LngLat.convert(at).toArray();
+      if (!map.getLayer('spot')) map.addLayer({ id: 'spot', type: 'circle', source: 'spot', paint: { 'circle-color': '#e08a00', 'circle-radius': 7, 'circle-stroke-color': '#fff', 'circle-stroke-width': 2.5 } }); map.getSource('spot').setData({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: c } });
+      popup = { on: function (_, f) { gone.push(f); }, remove: function () { if (!box.isConnected) return; box.remove(); map.getSource('spot').setData(NONE); gone.forEach(function (f) { f(); }); } }; return;
+    }
+    popup = new maplibregl.Popup({ maxWidth: '320px', className: 'card-pop' }).setLngLat(at).setDOMContent(body).addTo(map);
+    var r = popup.getElement().getBoundingClientRect(), m = $('map').getBoundingClientRect(), low = S.tab === 'flood' && S.sim ? $('player').getBoundingClientRect().top : m.bottom, dx = Math.min(0, r.left - m.left - 8) || Math.max(0, r.right - m.right + 64), dy = Math.min(0, r.top - m.top - 8) || Math.max(0, r.bottom - low + 8);
+    var o = map.project(map.getCenter()); if (dx || dy) move('easeTo', { center: map.unproject([o.x + dx, o.y + dy]), pitch: map.getPitch(), duration: 350 });      // bring the whole card into view
+  }
 
   /* ------------------------------------------------------------ side panel */
   function setTab(t, quiet) {
@@ -314,9 +369,9 @@
   }
   function testAt(c) { S.goto = c; setTab('flood'); if (S.sim) fly(c, 16); }
   function inList(n) { return S.list.some(function (x) { return x.name === n; }); }
-  function listBtn(name, kind, why, at) {
-    var b = el('button.btn.main', { onclick: function () { if (inList(name)) S.list = S.list.filter(function (x) { return x.name !== name; }); else S.list.push({ name: name, kind: kind, why: why, at: at, note: '' }); store('list', S.list); say(); count(); } });
-    function say() { var on = inList(name); b.replaceChildren(icon(on ? 'check' : 'plus'), on ? 'Saved' : 'Save place'); b.setAttribute('aria-pressed', on); } say(); return b;
+  function listBtn(name, kind, why, at, small) {
+    var b = el(small ? 'button.btn' : 'button.btn.main', { onclick: function () { if (inList(name)) S.list = S.list.filter(function (x) { return x.name !== name; }); else S.list.push({ name: name, kind: kind, why: why, at: at, note: '' }); store('list', S.list); say(); count(); } });
+    function say() { var on = inList(name); b.replaceChildren(icon(on ? 'check' : 'plus'), on ? 'Saved' : small ? 'Save' : 'Save place'); b.setAttribute('aria-pressed', on); } say(); return b;
   }
   function pList(p) {
     head(p, 'Saved places', S.list.length ? S.list.length + (S.list.length === 1 ? ' place' : ' places') + ', stored in this browser' : 'No places saved');
@@ -336,16 +391,18 @@
     function field(k, text, min, max, step, unit) { var o = out[k] = [el('output'), el('input', { type: 'range', min: min, max: max, step: step, value: S[k], oninput: function (e) { S[k] = +e.target.value; sync(); } }), unit]; return el('label.field', {}, el('span', {}, text), o[0], o[1]); }
     function sync() { Object.keys(out).forEach(function (k) { out[k][0].textContent = S[k] + out[k][2]; out[k][1].value = S[k]; }); }
     own.append(field('rain', 'Rainfall', 20, 300, 5, ' mm'), field('hours', 'Duration', 1, 24, 1, ' h'));
-    p.append(el('h2', {}, 'Rainfall in 12 hours'), box, own, field('runoff', 'Runoff share', 30, 100, 5, '%'),
+    p.append(el('h2', {}, 'Rainfall in 12 hours'), box, own, field('runoff', 'Runoff share', 30, 100, 5, '%'), el('h2', { id: 'dsT' }, 'Storm drain size ', el('small', {}, '(assumed)')), el('div.seg.wide.sizes', { id: 'dsize', role: 'group', 'aria-labelledby': 'dsT' }, [[0, 'None'], [0.6, '0.6 m'], [1, '1 m'], [1.5, '1.5 m']].map(function (x) { return el('button', { 'aria-pressed': String(S.drain === x[0]), 'aria-label': x[0] ? x[1] + ' wide and deep' : 'No drains', onclick: function () { S.drain = x[0]; [].forEach.call(this.parentNode.children, function (b) { b.setAttribute('aria-pressed', b === this); }, this); } }, x[1]); })),
       el('button.btn.main.wide', { id: 'run', onclick: run, disabled: S.busy }, icon('wave'), S.sim ? 'Run again' : 'Run simulation'));
     if (S.sim && S.sim.max) result(p);
-    p.append(method(['Model', 'Simplified shallow-water equations, solved in the browser'], ['Rainfall', 'CHIRPS v3.0 return periods. 11 Aug 2025: Dehradun station'], ['Terrain', 'SRTM, 30 m'], ['Not included', 'Drains, bridges, walls and flood banks'], ['Use', 'Screening only, not design']),
+    p.append(method(['Model', 'Simplified shallow-water equations, solved in the browser'], ['Rainfall', 'CHIRPS v3.0 return periods. 11 Aug 2025: Dehradun station'], ['Terrain', 'SRTM, 30 m'], ['Storm drains', '51 km mapped by Smart City. Width equals depth, one size for all, as the source gives none. Flow direction follows the ground'], ['Flow lines', 'Simulated direction. Faster lines are faster water, not to scale'], ['Not included', 'Unmapped drains, bridges, walls and flood banks'], ['Use', 'Screening only, not design']),
       el('h2', {}, 'HEC-RAS 2D'), el('div.acts2', {}, el('a.btn', { href: 'hecras.html' }, 'Guide'), el('a.btn', { href: L + 'dehradun_hecras_inputs.zip', download: true }, icon('down'), 'Input files')));
     sync();
   }
+  function size(d) { return d + ' × ' + d + ' m'; }
   function result(p) {
     var m = S.sim, s = m.s, near = homesSorted().map(function (f) { return [f, deepestNear(f.geometry.coordinates)]; }).filter(function (x) { return x[1] >= 0.3; }).sort(function (a, b) { return b[1] - a[1]; });
     p.append(el('h2', {}, 'Result, ' + s.rain + ' mm in ' + s.hours + ' h'), el('dl.kpi', {}, [[Math.max.apply(null, m.frames.map(function (f) { return f.area; })).toFixed(1), 'Peak flooded area', 'km²'], [fmt(Math.round(m.buildings / 100) * 100), 'Buildings over 0.3 m'], [near.length, 'Settlements over 0.3 m']].map(function (x) { return el('div', {}, el('dt', {}, x[1]), el('dd', {}, x[0], x[2] && el('small', {}, ' ' + x[2]))); })));
+    p.append(facts([['Storm drains', s.drain ? size(s.drain) + ' (assumed)' : 'Not used']]));
     if (near.length) p.append(cols('Settlement', 'Depth within 60 m'), el('ul.rows', {}, near.slice(0, 8).map(function (x, i) { return row({ n: i + 1, cls: '.blue', name: x[0].properties.name, v: x[1].toFixed(1), u: 'm', bar: bar(x[1] / near[0][1], '#245cf5'), go: function () { fly(x[0].geometry.coordinates, 16); } }); })));
     p.append(el('div.chips', {}, [['Rispana Bridge', [78.057023, 30.295023]], ['GMS Road', [78.0165, 30.2999]], ['Doon University', [78.0465, 30.2665]]].map(function (x) { return el('button.chip', { onclick: function () { fly(x[1], 16); } }, icon('pin'), x[0]); }), el('button.chip', { onclick: saveRun }, icon('down'), 'Flow data (CSV)')));
   }
@@ -354,6 +411,7 @@
     var m = D.sim; cv = el('canvas', { width: m.cols * SC, height: m.rows * SC }); cx = cv.getContext('2d'); img = cx.createImageData(cv.width, cv.height); px = new Uint32Array(img.data.buffer); grid = new Float32Array(m.rows * m.cols);
     lut = new Uint32Array(500); for (var i = 0; i < 500; i++) { var h = i / 100, k = 0; while (k < DEPTH.length - 1 && h >= DEPTH[k + 1][0]) k++; var a = DEPTH[k], b = DEPTH[Math.min(k + 1, DEPTH.length - 1)], f = b === a ? 0 : Math.max(0, (h - a[0]) / (b[0] - a[0])), c = [0, 1, 2].map(function (j) { return Math.round(a[1][j] + (b[1][j] - a[1][j]) * f * 0.6); }); lut[i] = h < 0.15 ? 0 : (235 << 24 | c[2] << 16 | c[1] << 8 | c[0]) >>> 0; }
     map.addSource('water', { type: 'canvas', canvas: cv, coordinates: m.corners, animate: false }); map.addLayer({ id: 'water', type: 'raster', source: 'water', layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 0 } }, 'streams');
+    flowing = FlowLines(map, D.sim, D.net);
   }
   function draw() {
     var m = S.sim; if (!m || !m.frames.length) return; var W = D.sim.cols, n = m.cells.length, k, a, b, f, w2 = W * SC;
@@ -366,7 +424,10 @@
       for (var y = 0; y < SC; y++) for (var x = 0; x < SC; x++) { var u = x / SC, v = y / SC, w0 = h0 < 0.15 ? 0 : (1 - u) * (1 - v), w1 = h1 < 0.15 ? 0 : u * (1 - v), w3 = h2 < 0.15 ? 0 : (1 - u) * v, w4 = h3 < 0.15 ? 0 : u * v, ws = w0 + w1 + w3 + w4; if (ws < 0.4) continue; var h = (h0 * w0 + h1 * w1 + h2 * w3 + h3 * w4) / ws; px[o + y * w2 + x] = lut[h > 4.99 ? 499 : h * 100 | 0]; }
     }
     // the 3D ground keeps old pictures unless told to drop them
-    cx.putImageData(img, 0, 0); var s = map.getSource('water'), tm = map.terrain && (map.terrain.tileManager || map.terrain.sourceCache); s.play(); if (tm && tm.freeRtt) tm.freeRtt(); map.triggerRepaint(); clearTimeout(draw.t); draw.t = setTimeout(function () { s.pause(); }, 400); stats();
+    cx.putImageData(img, 0, 0); var s = map.getSource('water'), tm = map.terrain && (map.terrain.tileManager || map.terrain.sourceCache); s.play(); if (tm && tm.freeRtt) tm.freeRtt(); map.triggerRepaint(); clearTimeout(draw.t); draw.t = setTimeout(function () { s.pause(); }, 400); var fr = m.frames[moment()]; if (fr !== draw.f) { draw.f = fr; flowing.set(m.cells, fr.d, fr.uv, fr.drain); } stats();
+  }
+  function moment() {              // the frame with speeds nearest to the time shown; in Maximum view, the time of most flooding
+    var m = S.sim, i = Math.min(Math.floor(S.t), m.frames.length - 1); if (S.view === 'max') i = m.frames.reduce(function (b, f, j) { return f.uv && f.area > m.frames[b].area ? j : b; }, 0); while (i > 0 && !m.frames[i].uv) i--; return i;
   }
   function stats() {
     var m = S.sim, i = Math.min(Math.round(S.t), m.frames.length - 1), f = m.frames[i], pk = S.view === 'max' && m.max;
@@ -382,7 +443,7 @@
   }
   function run() {
     if (S.busy) return; stop(); if (worker) worker.terminate(); worker = new Worker('js/flood-worker.js'); S.busy = true; clearWet();
-    var s = { rain: S.rain, hours: S.hours, runoff: S.runoff }; $('progress').hidden = false; $('pText').textContent = 'Preparing terrain'; $('pBar').value = 0; $('run').disabled = true;
+    var s = { rain: S.rain, hours: S.hours, runoff: S.runoff, drain: S.drain }; if (s.drain) S.on.drains = 1; else delete S.on.drains; $('progress').hidden = false; $('pText').textContent = 'Preparing terrain'; $('pBar').value = 0; $('run').disabled = true;
     worker.onmessage = function (e) {
       var d = e.data;
       if (d.type === 'start') { S.sim = { s: s, cells: d.cells, total: d.frames, every: d.every, frames: [] }; S.view = 'now'; press(); $('scrub').max = d.frames - 1; $('tEnd').textContent = hm((d.frames - 1) * d.every); grid.fill(0); refresh(); if (S.goto) { fly(S.goto, 16); S.goto = null; } else home(); }
@@ -391,7 +452,7 @@
       else { end(); pop(map.getCenter(), el('b', {}, 'The simulation could not start.'), el('div', {}, 'Reload the page and try again. If it still fails, use a recent version of Chrome, Edge or Firefox.')); }
     };
     worker.onerror = function () { worker.onmessage({ data: { type: 'fail' } }); };
-    worker.postMessage({ rainMm: s.rain, hours: s.hours, runoff: s.runoff / 100, lagH: 1, after: 3 });
+    worker.postMessage({ rainMm: s.rain, hours: s.hours, runoff: s.runoff / 100, lagH: 1, after: 3, drain: s.drain });
   }
   function end() { S.busy = false; $('progress').hidden = true; if (worker) worker.terminate(); worker = null; if ($('run')) $('run').disabled = false; }
   var ICON = { play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l15 9-15 9z"/></svg>', pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg>' };
@@ -412,7 +473,8 @@
   function pointInfo(ll) {
     var g = cellAt(ll), m = S.sim, k = g ? index()[g.r * D.sim.cols + g.c] : -1; if (k < 0) { pop(ll, 'Outside the city outline.'); return; } if (!m.max) return;
     var d = m.max[k] / 1000, first = m.frames.findIndex(function (f) { return f.d[k] > 300; });
-    pop(ll, el('b', {}, d < 0.15 ? 'Under 0.15 m' : d.toFixed(1) + ' m maximum depth'), el('div', {}, first >= 0 ? 'Over 0.3 m after ' + hm(first * m.every) : 'Below 0.3 m throughout'));
+    var fr = m.frames[moment()], v = flowing.unpack(fr.uv, k), sp = Math.hypot(v[0], v[1]), dn = fr.d[k] / 1000, w = wardAt(ll), deg = (Math.atan2(v[0], -v[1]) / rad + 360) % 360, say = function (x) { return x < 0.15 ? 'Under 0.15 m' : x.toFixed(1) + ' m'; };
+    card(ll, 'Simulated flood', d < 0.15 ? 'Under 0.15 m' : d.toFixed(1) + ' m maximum depth', [['Over 0.3 m', first >= 0 ? 'After ' + hm(first * m.every) : 'Not reached'], ['Depth at ' + hm(fr.t), say(dn)], dn >= 0.15 && ['Speed', sp < 0.05 ? 'Under 0.05 m/s' : sp.toFixed(1) + ' m/s'], dn >= 0.15 && sp >= 0.05 && ['Flowing towards', ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][Math.round(deg / 45) % 8]], w && ['Ward', w.properties.ward_no + ', ' + w.properties.ward_name]]);
   }
   var wetIds = [];
   function clearWet() { wetIds.forEach(function (i) { map.removeFeatureState({ source: 'buildings', sourceLayer: 'buildings', id: i }); }); wetIds = []; }
@@ -429,10 +491,10 @@
     { tab: 'water', at: '#places', h: 'Ranked list', p: 'Areas sorted by the number of rain events with a radar signal. Select one for details.' },
     { tab: 'water', at: '#dock', h: 'Layers', p: 'Surfaces and overlays in groups. Each active layer has a transparency slider, and the surface shows its key.' },
     { tab: 'water', at: '#mapTools', h: 'Map tools', p: 'Full extent, measure, full screen and map image download.' },
-    { tab: 'water', open: 1, at: '#panel', h: 'Details', p: 'Measured values for the selected area. Save place adds it to your list.' },
+    { tab: 'water', open: 1, at: '#panel', h: 'Details', p: 'Select a marker or any ward on the map for its figures. Details opens the full record here.' },
     { tab: 'save', at: '#parts', h: 'Rainwater', p: 'Storage in parks, recharge classes and rooftop volume.' },
     { tab: 'flood', at: '#storms', h: 'Storm', p: 'Choose a return period, the measured storm of 11 August 2025, or custom values.' },
-    { tab: 'flood', at: '#run', h: 'Run', p: 'Water depth appears on the 3D map. Play it back, zoom in, or select a point to read its depth.' },
+    { tab: 'flood', at: '#run', h: 'Run', p: 'Water depth appears on the 3D map. Lines show the direction of flow. Select a point for depth and speed.' },
     { tab: 'list', at: '#panel', h: 'Saved places', p: 'Add notes, print, or export to CSV.' }];
   function welcome() {
     var o = $('overlay'), c = el('div.card', { role: 'dialog', 'aria-modal': true, 'aria-labelledby': 'wT' }, el('h2', { id: 'wT' }, 'Quick tour'), el('p', {}, 'Nine short steps through the dashboard.'), el('div.acts', {}, el('button.btn.main', { id: 'wGo', onclick: function () { tour(0); } }, 'Start tour'), el('button.btn', { onclick: close }, 'Skip')));
@@ -464,9 +526,9 @@
   $('play').onclick = function () { if (S.playing) stop(); else play(); }; $('scrub').oninput = function () { stop(); S.view = 'now'; press(); S.t = Math.min(+this.value, S.sim.frames.length - 1); draw(); };
   $('vNow').onclick = function () { S.view = 'now'; press(); draw(); }; $('vMax').onclick = function () { if (!S.sim.max) return; stop(); S.view = 'max'; press(); draw(); };
   $('pStop').onclick = function () { end(); S.sim = null; panel(); refresh(); }; button();
-  window.ddn = { fly: fly, state: S, get map() { return map; }, draw: draw, stop: stop };        // for tests
-  Promise.all(['city.geojson', 'areas.geojson', 'settlements.geojson', 'rasters.json', 'sim.json', 'parks.geojson', 'roofs.json'].map(load)).then(function (a) {
-    D = { city: a[0], areas: a[1], homes: a[2], rasters: a[3], sim: a[4], parks: a[5], roofs: a[6] }; var b = [999, 999, -999, -999]; JSON.stringify(D.city.features[0].geometry.coordinates).match(/\[[\d.]+,[\d.]+/g).forEach(function (s) { var c = s.slice(1).split(',').map(Number); b = [Math.min(b[0], c[0]), Math.min(b[1], c[1]), Math.max(b[2], c[0]), Math.max(b[3], c[1])]; }); D.box = [[b[0], b[1]], [b[2], b[3]]];
+  window.ddn = { fly: fly, state: S, get map() { return map; }, get flow() { return flowing; }, draw: draw, stop: stop };        // for tests
+  Promise.all(['city.geojson', 'areas.geojson', 'settlements.geojson', 'rasters.json', 'sim.json', 'parks.geojson', 'roofs.json', 'wards.geojson', 'drain_network.json'].map(load)).then(function (a) {
+    D = { city: a[0], areas: a[1], homes: a[2], rasters: a[3], sim: a[4], parks: a[5], roofs: a[6], wards: a[7], net: a[8] }; var b = [999, 999, -999, -999]; JSON.stringify(D.city.features[0].geometry.coordinates).match(/\[[\d.]+,[\d.]+/g).forEach(function (s) { var c = s.slice(1).split(',').map(Number); b = [Math.min(b[0], c[0]), Math.min(b[1], c[1]), Math.max(b[2], c[0]), Math.max(b[3], c[1])]; }); D.box = [[b[0], b[1]], [b[2], b[3]]];
     var h = location.hash.slice(1); S.tab = /^(water|homes|save|flood|list)$/.test(h) ? h : 'water'; startMap(); setTab(S.tab); if (h === 'tour') tour(0); else if (!store('tour')) welcome();
   }).catch(function (e) { $('panel').replaceChildren(el('h1', {}, 'The map data did not load'), el('p.lead', {}, 'Check the internet connection and reload the page. ' + e.message)); });
 })();

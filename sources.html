@@ -51,7 +51,7 @@
       <tr><th>Rivers and streams</th><td>Stream order 3 and above</td><td>Drawn from SRTM ground height (Streamsfinal).</td><td>Lines can sit tens of metres from the real channel.</td></tr>
       <tr><th>3D buildings</th><td>2,00,846 outlines</td><td>Google Open Buildings V3.</td><td>No building heights were measured. Every building is drawn 6 m tall, only to help you find your way.</td></tr>
       <tr><th>Wards, 100 present-day</th><td>86, whole or in part</td><td>Smart City</td><td></td></tr>
-      <tr><th>Storm drains</th><td>834 pieces</td><td>Smart City</td><td>Only part of the city is mapped. Width and depth are blank, so drains are not used in the flood simulation.</td></tr>
+      <tr><th>Storm drains</th><td>834 pieces</td><td>Smart City</td><td>Only part of the city is mapped. Width and depth are blank, so the flood simulation uses one assumed size for all (see <a href="#flood">Flood simulation</a>).</td></tr>
       <tr><th>Tube wells</th><td>182</td><td>Smart City (SCADA)</td><td></td></tr>
       <tr><th>Bus stops, sensors, waste bins, fire station</th><td>65, 39, 81 and 1</td><td>Smart City</td><td></td></tr>
       <tr><th>Main roads</th><td>16 lines</td><td>Drawn by hand for the research</td><td>Main roads only.</td></tr>
@@ -102,10 +102,14 @@
     <li><b>Runoff:</b> 70% of the rain by default. This is an assumption you can change.</li>
     <li><b>Rivers from outside:</b> 66 km² of hills and land drain into the area at 34 points, including the Rispana (8.7 km²). The same rain falls there and arrives with a delay of about one hour. Real river flow records were not available.</li>
     <li><b>Roughness (Manning’s n):</b> built-up 0.08, trees 0.10, cropland 0.045, grass 0.04, bare ground 0.03, streams 0.04. Textbook starting values, not calibrated.</li>
+    <li><b>Storm drains:</b> 51 km of the mapped drains; underground sewers and rivers in that layer are left out. The source gives no sizes, so every drain is given the same assumed square section: 0.6 m by default, or 1 m, 1.5 m or none. Flow in a drain follows Manning’s formula (n 0.018, least slope 3 m in 1 km), along the mapped lines only, towards the lowest point or river that each line reaches. Directions come from the ground height, not from a survey.</li>
     <li><b>Leaving the city:</b> water flows out freely at the edge.</li>
   </ul>
+  <h3>Flow lines</h3>
+  <p>White lines follow the speed and direction of surface water in the simulation, every 10 minutes of storm time. Green lines follow the water in the drains. Faster lines mean faster water, but they are not to scale.</p>
   <h3>What was checked</h3>
   <ul class="b">
+    <li>In the 138 mm storm the mapped drains change little: peak flooded area is 5.93 km² without drains and 5.91 km² with 0.6 m drains, and it changes by 1% or less at every size. The drains cover a small part of the city, and most simulated flooding is along rivers. Drains neither make nor lose water in the model.</li>
     <li>The solver matches known answers: still water stays still, water is neither made nor lost, flow on a slope reaches the Manning depth within 1%, and rain on a slope drains as theory says within 5%.</li>
     <li>It does <b>not</b> match the 34 reported waterlogging places better than chance. That is expected, because those are mostly street and drain problems that this ground data cannot show.</li>
     <li>It has not been compared with a measured flood depth. None was available.</li>
