@@ -15,17 +15,22 @@
       <a class="btn quiet" id="infoBtn" href="sources.html" data-ic="info"><span class="long">Data sources</span></a>
     </div>
   </header>
-  <nav class="tabs" role="tablist" aria-label="Sections" aria-orientation="vertical">
+  <nav class="tabs" role="tablist" aria-label="Sections">
     <button role="tab" data-tab="water" data-ic="drop" aria-controls="panel"><span>Waterlogging</span></button>
     <button role="tab" data-tab="homes" data-ic="homes" aria-controls="panel"><span>Settlements</span></button>
     <button role="tab" data-tab="save" data-ic="rain" aria-controls="panel"><span>Rainwater</span></button>
     <button role="tab" data-tab="flood" data-ic="wave" aria-controls="panel"><span>Flood</span></button>
     <button role="tab" data-tab="list" data-ic="save" aria-controls="panel"><span>Saved</span><span class="count" id="count">0</span></button>
   </nav>
+  <aside class="dock" id="dock" aria-label="Layers">
+    <header><h2>Layers</h2><button class="icb" id="dockReset" data-ic="reset" title="Reset layers" aria-label="Reset layers"></button><button class="icb" id="dockClose" data-ic="left" title="Hide layers" aria-label="Hide layers"></button></header>
+    <div class="dockbody" id="dockBody"></div>
+    <footer><a href="sources.html">Data sources</a></footer>
+  </aside>
   <main class="stage">
     <div id="map" aria-label="Map of Dehradun"></div>
-    <div class="float maptools"><button class="btn" id="layersBtn" data-ic="layers" aria-expanded="false" aria-controls="drawer">Layers</button><button class="btn" id="satBtn" data-ic="sat" aria-pressed="false">Satellite</button><button class="btn" id="homeBtn" data-ic="fit">City</button></div>
-    <section class="float drawer" id="drawer" hidden aria-label="Layers"></section>
+    <div class="float maptools"><button class="btn" id="layersBtn" data-ic="layers" aria-expanded="false" aria-controls="dock">Layers</button></div>
+    <section class="float ruler" id="ruler" hidden aria-label="Measure"></section>
     <section class="float legend" id="legend" aria-label="Map key"></section>
     <section class="float progress" id="progress" hidden aria-live="polite"><b id="pText">Simulating</b><progress id="pBar" max="1" value="0"></progress><button class="btn" id="pStop" style="margin-top:12px">Stop</button></section>
     <section class="float player" id="player" hidden aria-label="Simulation player">

@@ -34,7 +34,10 @@ Data scales go from light to dark so they read in greyscale and with colour-blin
 Noto Sans, one family, weights 400, 600 and 700. It covers Hindi in the same design, so a Hindi version can follow. Headings 22 px in panels, body 16 px, notes 14 to 15 px.
 
 ## Layout
-- Laptop: 92 px section bar, 404 px panel, then the map. Layers open from the map toolbar. The simulation player sits along the bottom of the map.
+- Laptop: sections across the top, the layer panel fixed at the left (296 px), the map, and the data panel at the right (380 px). The layer panel can be hidden; the map key then moves onto the map.
+- Layer panel: base map, then folding groups (Surface, Water, Waterlogging, City). An active layer opens its key and its own transparency slider. Surfaces start at 30%, overlays at 0%.
+- Map tools at the top right: zoom, north, full extent, measure, full screen, map image. Coordinates sit beside the scale bar.
+- The arrangement follows the Gwalior City Water Information Network of NIUA and UNESCO (iuwm.niua.in).
 - Phone: map on top, panel below, tabs along the bottom edge.
 - The flood simulation turns dark so that water is the brightest thing on screen, as in the reference video.
 
