@@ -2,13 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://*.basemaps.cartocdn.com https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://*.basemaps.cartocdn.com https://tile.openstreetmap.org https://server.arcgisonline.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; media-src 'self'; img-src 'self' data: blob: https://*.basemaps.cartocdn.com https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' blob: https://*.basemaps.cartocdn.com https://tile.openstreetmap.org https://server.arcgisonline.com; base-uri 'none'; form-action 'none'">
 <title>About the data | Dehradun water planning</title>
-<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="css/app.css?v=a90586a7">
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="css/app.css?v=3acd6043">
 </head>
 <body>
+<script src="js/theme.js?v=3acd6043"></script>
 <main class="doc">
-  <div class="topbar"><a class="btn" href="dashboard.html">‹ Back to the map</a><b>Data sources</b></div>
+  <div class="topbar"><a class="btn" href="dashboard.html">‹ Back to the map</a><b>Data sources</b><button class="look" id="lookBtn" type="button" role="switch" aria-checked="false" aria-label="Dark theme" title="Light or dark theme"><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg></button></div>
   <h1>Data sources</h1>
   <p>Source, detail and limits of each layer.</p>
   <nav class="jump" aria-label="On this page"><a href="#area">City area</a><a href="#pictures">Surfaces</a><a href="#lines">Overlays</a><a href="#save">Rainwater</a><a href="#plans">Master plans</a><a href="#flood">Flood simulation</a><a href="hecras.html">HEC-RAS steps</a><a href="#later">In preparation</a><a href="#files">Documents and downloads</a></nav>
@@ -47,9 +48,9 @@
       <tr><th>Places reported in news</th><td>34 places, 24 with dated reports</td><td>Collected for the research from dated reports, 2020 to 2026.</td><td>Points mark a junction or the centre of an area.</td></tr>
       <tr><th>Slum settlements, named</th><td>15 of 18 in the file</td><td>Identified by the author on site visits. Eleven names also appear in the list of 118 slums in the Master Plan 2041, Part 1 (PDF page 78), prepared by MDDA with the Town and Country Planning Department.</td><td>The Master Plan gives names only, not positions. Household numbers in the file had no source, so they are not shown.</td></tr>
       <tr><th>Slum settlements, pockets</th><td>93</td><td>City Development Plan, Dehradun (2007), Map 3.1.1. Its sources are Dehradun Nagar Nigam, the State Urban Development Agency and field visits. The symbols were read from the PDF and fitted to today’s roads.</td><td>Half of the map’s road lines fall within 17 m of today’s roads and three quarters within 58 m. The map gives no names. Some places have been upgraded since 2007. Pockets within 150 m of a named place are not repeated.</td></tr>
-      <tr><th>Parks and grounds</th><td>49, of 0.1 hectare or more</td><td>OpenStreetMap contributors, through Overture Maps, release 2026-12-16 (ODbL licence).</td><td>Volunteers map these, so some are missing. Several belong to schools or the army.</td></tr>
+      <tr><th>Parks and grounds</th><td>49, of 1,000 m² or more</td><td>OpenStreetMap contributors, through Overture Maps, release 2026-12-16 (ODbL licence).</td><td>Volunteers map these, so some are missing. Several belong to schools or the army.</td></tr>
       <tr><th>Water tanks</th><td>33</td><td>OpenStreetMap contributors, through Overture Maps, release 2026-12-16.</td><td>Capacity is not recorded.</td></tr>
-      <tr><th>Rivers and streams</th><td>6 river and 20 stream outlines, 105 ha</td><td>Smart City, copied 1 November 2026.</td><td>River islands are cut out. Survey date not recorded.</td></tr>
+      <tr><th>Rivers and streams</th><td>6 river and 20 stream outlines, 1.05 km²</td><td>Smart City, copied 1 November 2026.</td><td>River islands are cut out. Survey date not recorded.</td></tr>
       <tr><th>Stream lines, not shown on the map</th><td>Stream order 3 and above</td><td>Drawn from SRTM ground height (Streamsfinal).</td><td>Used for heights, distances to streams and the flood simulation. Lines can sit tens of metres from the real channel.</td></tr>
       <tr><th>3D buildings</th><td>2,00,846 outlines</td><td>Google Open Buildings V3.</td><td>No building heights were measured. Every building is drawn 6 m tall, only to help you find your way. Outlines are not drawn inside the river and stream outlines, but all are counted.</td></tr>
       <tr><th>Wards, 100 present-day</th><td>86, whole or in part</td><td>Smart City</td><td></td></tr>
@@ -76,7 +77,7 @@
   </ul>
   <h3>Rain from roofs</h3>
   <ul class="b">
-    <li><b>Roof area:</b> 1,704.6 hectares of building outlines inside the city (Google Open Buildings V3).</li>
+    <li><b>Roof area:</b> 17.05 km² of building outlines inside the city (Google Open Buildings V3).</li>
     <li><b>Rain:</b> 2,028 mm, the average June to September total, 1998 to 2025 (CHIRPS v3.0).</li>
     <li><b>Share collected:</b> 80%. Published values for roofs run from 70 to 90% (<a href="https://www.indiawaterportal.org/articles/chapter-3-catchments">India Water Portal</a>).</li>
     <li>All roofs together would give about 2.8 crore m³ in a monsoon. No city reaches that, so the page starts at 25% of roofs.</li>
@@ -143,7 +144,7 @@
     <li>IMD monsoon report 2025, Uttarakhand</li>
     <li>First-stage thesis presentation, October 2026</li>
   </ul>
-  <p class="small" style="margin-top:16px">Background maps: OpenStreetMap contributors, drawn by CARTO. Satellite pictures: Esri.</p>
+  <p class="small" style="margin-top:16px">Background maps: OpenStreetMap contributors, drawn by CARTO. Satellite pictures: Esri. Terrain background in the dark view: Sentinel-2 true colour image of 14 November 2025, grey outside the city, over SRTM relief. Contains modified Copernicus Sentinel data 2025.</p>
 </main>
 </body>
 </html>

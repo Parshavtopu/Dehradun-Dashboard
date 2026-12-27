@@ -2,29 +2,43 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://*.basemaps.cartocdn.com https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://*.basemaps.cartocdn.com https://tile.openstreetmap.org https://server.arcgisonline.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; media-src 'self'; img-src 'self' data: blob: https://*.basemaps.cartocdn.com https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' blob: https://*.basemaps.cartocdn.com https://tile.openstreetmap.org https://server.arcgisonline.com; base-uri 'none'; form-action 'none'">
 <title>Dehradun water planning: decision support for IUWM</title>
 <meta name="description" content="Decision support system for Integrated Urban Water Management in Dehradun: waterlogging, recharge, rainwater harvesting and flood storage.">
-<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="css/app.css?v=a90586a7">
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="css/app.css?v=3acd6043">
 </head>
 <body>
+<script src="js/theme.js?v=3acd6043"></script>
 <main class="start">
   <section class="hero">
-    <img src="layers/start.jpg" alt="3D view of buildings beside the Rispana river in Dehradun in a flood simulation. Water is blue and buildings standing in it are orange." fetchpriority="high">
+    <div class="film" aria-hidden="true">
+      <video id="film" poster="img/start-light.jpg" muted loop playsinline preload="auto"></video>
+      <div class="node" style="left:82.9%;top:51.8%"><i></i><span>Rispana Bridge</span></div>
+      <div class="node" style="left:63.2%;top:56.6%"><i></i><span>GMS Road</span></div>
+    </div>
+    <header>
+      <a class="brand" href="index.html"><img src="favicon.svg" width="32" height="32" alt=""><span><b>Dehradun water planning</b><small>Decision support system, IUWM</small></span></a>
+      <div class="right"><button class="look" id="lookBtn" type="button" role="switch" aria-checked="false" aria-label="Dark theme" title="Light or dark theme"><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg></button><a class="btn" href="dashboard.html#tour" aria-label="Quick tour"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 9.500a2.500 2.500 0 1 1 3.500 2.300c-.8.4-1 .8-1 1.700M12 16.800v.2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/></svg></span><span class="long">Quick tour</span></a><a class="btn" href="sources.html" aria-label="Data sources"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v5M12 7.800v.2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/></svg></span><span class="long">Data sources</span></a></div>
+    </header>
     <div class="say">
       <small>Decision support system for Integrated Urban Water Management</small>
-      <h1>Dehradun water planning</h1>
+      <h1 id="title">Dehradun <span>water planning</span></h1>
       <p>Waterlogging, groundwater recharge, rainwater harvesting and flood storage, mapped for the city.</p>
-      <div class="go"><a class="btn main" href="dashboard.html">Open dashboard</a><a class="btn" href="dashboard.html#tour">Quick tour</a></div>
+      <div class="go"><a class="btn main" href="dashboard.html">Open dashboard</a><a class="btn" href="dashboard.html#flood">Flood simulation</a></div>
+      <section class="storm" id="storm" aria-label="Simulated storm on the map" hidden>
+        <button class="btn" id="filmBtn" aria-label="Pause"></button>
+        <div><p>Flooded area</p><b id="km2"></b></div>
+        <div class="strip"><svg id="rain" viewBox="0 0 181 34" preserveAspectRatio="none" aria-hidden="true"></svg><input type="range" id="at" min="0" max="180" step="1" value="0" aria-label="Time in the storm"><p><span>Simulated 2-year storm, 138 mm</span><span id="clock"></span></p></div>
+      </section>
     </div>
+    <nav class="mods" aria-label="Sections">
+      <a href="dashboard.html#water" style="--i:0"><i class="app-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6.500 7 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 10 12 3 12 3z"/><path class="acc" d="M9 15a3 3 0 0 0 3 3"/></svg></i><span><b>Waterlogging</b><em>12</em> built-up areas</span></a>
+      <a href="dashboard.html#homes" style="--i:1"><i class="app-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l6-5 6 5v8H3zM15 9.500l2-1.500 4 3.500V19h-6"/><path class="acc" d="M7.500 19v-4h3v4"/></svg></i><span><b>Settlements</b><em>108</em> slum settlements</span></a>
+      <a href="dashboard.html#save" style="--i:2"><i class="app-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="accf" cx="16.500" cy="7" r="3.500"/><path class="bg" d="M7 15a4 4 0 0 1-.5-8A5.500 5.500 0 0 1 17 8.500 3.500 3.500 0 0 1 17.500 15z"/><path d="M8 18l-1 3M12.500 17.500l-1 3M17 18l-1 3"/></svg></i><span><b>Rainwater</b><em>49</em> parks and grounds</span></a>
+      <a href="dashboard.html#flood" style="--i:3"><i class="app-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8c2.500-2.500 4.500-2.500 7 0s4.500 2.500 7 0 4-2.300 6-.5M2 18c2.500-2.500 4.500-2.500 7 0s4.500 2.500 7 0 4-2.300 6-.5"/><path class="acc" d="M2 13c2.500-2.500 4.500-2.500 7 0s4.500 2.500 7 0 4-2.300 6-.5"/></svg></i><span><b>Flood simulation</b><em>5</em> storm options</span></a>
+      <a href="dashboard.html#list" style="--i:4"><i class="app-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.500L6 21z"/><path class="acc" d="M9.500 9h5"/></svg></i><span><b>Saved places</b><em id="saved">0</em> in this browser</span></a>
+    </nav>
   </section>
-  <nav class="mods" aria-label="Sections">
-    <a href="dashboard.html#water"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3z"/></svg><b>Waterlogging</b><span>12 built-up areas, 8 rain events</span></a>
-    <a href="dashboard.html#homes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l6-5 6 5v8H3zM15 9.5l2-1.5 4 3.5V19h-6M7.5 19v-4h3v4"/></svg><b>Settlements</b><span>108 slum settlements, height above stream</span></a>
-    <a href="dashboard.html#save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 6.5 4.3 4.3 0 0 1 17.5 15M8 18l-1 3M12.5 17l-1 3M17 18l-1 3"/></svg><b>Rainwater</b><span>Park storage, recharge screening, rooftop volume</span></a>
-    <a href="dashboard.html#flood"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8c2.5-2.5 4.5-2.5 7 0s4.500 2.500 7 0 4-2.300 6-.5M2 13c2.500-2.500 4.500-2.500 7 0s4.500 2.500 7 0 4-2.300 6-.5M2 18c2.500-2.500 4.500-2.500 7 0s4.500 2.500 7 0 4-2.300 6-.5"/></svg><b>Flood simulation</b><span>2D depth on 3D buildings, five storm options</span></a>
-    <a href="dashboard.html#list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.500L6 21z"/></svg><b>Saved places</b><span>Notes, print and CSV export</span></a>
-  </nav>
   <section class="about">
     <h2>Data</h2>
     <dl>
@@ -42,5 +56,6 @@
     <p><a href="sources.html">All data sources and limits</a></p>
   </section>
 </main>
+<script src="js/start.js?v=3acd6043"></script>
 </body>
 </html>
