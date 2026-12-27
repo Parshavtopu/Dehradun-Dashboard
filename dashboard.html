@@ -2,19 +2,20 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; media-src 'self'; img-src 'self' data: blob: https://*.basemaps.cartocdn.com https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' blob: https://*.basemaps.cartocdn.com https://tile.openstreetmap.org https://server.arcgisonline.com; base-uri 'none'; form-action 'none'">
 <title>Dehradun water planning: decision support for IUWM</title>
 <meta name="description" content="Decision support for Integrated Urban Water Management in Dehradun: waterlogging, recharge, rooftop rainwater, park storage and a 3D flood simulation.">
-<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="vendor/maplibre-gl.css"><link rel="stylesheet" href="css/app.css?v=6ad755cf">
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="vendor/maplibre-gl.css"><link rel="stylesheet" href="css/app.css?v=fdc59749">
 </head>
 <body>
-<script src="js/theme.js?v=6ad755cf"></script>
+<script src="js/theme.js?v=fdc59749"></script>
 <div class="app" id="app">
   <header class="top">
-    <a class="brand" href="index.html"><img src="favicon.svg" width="32" height="32" alt=""><span><b>Dehradun water planning</b><small>Decision support system, IUWM</small></span></a>
+    <a class="brand" href="index.html" title="Dehradun water planning, first page"><img src="favicon.svg" width="32" height="32" alt=""><span><b>Dehradun water planning</b><small>Decision support system, IUWM</small></span></a>
     <div class="right">
       <button class="btn sq" id="lookBtn" title="Light or dark" aria-label="Dark look" aria-pressed="true"><span class="sun" data-ic="sun"></span><span class="moon" data-ic="moon"></span></button>
-      <button class="btn" id="tourBtn" data-ic="help"><span class="long">Tour</span></button>
-      <a class="btn" id="infoBtn" href="sources.html" data-ic="info"><span class="long">Data sources</span></a>
+      <button class="btn sq" id="tourBtn" title="Tour" data-ic="help"><span class="long">Tour</span></button>
+      <a class="btn sq" id="infoBtn" title="Data sources" href="sources.html" data-ic="info"><span class="long">Data sources</span></a>
     </div>
   </header>
   <nav class="tabs" role="tablist" aria-label="Sections">
@@ -32,7 +33,11 @@
   </aside>
   <main class="stage">
     <div id="map" aria-label="Map of Dehradun"></div>
-    <div class="float maptools"><button class="btn" id="layersBtn" data-ic="layers" aria-expanded="false" aria-controls="dock">Layers</button></div>
+    <header class="ttl"><h1 id="tName">Dehradun</h1><p id="tMeta"></p>
+      <div class="chipline"><button class="mapchip" id="layersBtn" data-ic="layers" aria-expanded="false" aria-controls="dock"><span id="layName">Layers</span></button><button class="mapchip" id="baseBtn" data-ic="image" aria-controls="dock"><span id="baseName">Terrain</span></button></div></header>
+    <div class="zoomer" id="zoomer" role="group" aria-label="Zoom"></div>
+    <div class="pill" id="mapTools" role="group" aria-label="Map tools"></div>
+    <section class="float keybar" id="keybar" hidden aria-label="Map key"></section>
     <section class="float ruler" id="ruler" hidden aria-label="Measure"></section>
     <section class="float legend" id="legend" aria-label="Map key"></section>
     <section class="float progress" id="progress" aria-label="Progress"><p id="pText">Loading map data</p>
@@ -50,7 +55,7 @@
 </div>
 <div id="overlay"></div>
 <script src="vendor/maplibre-gl.js"></script><script src="vendor/pmtiles.js"></script>
-<script src="js/map-key.js?v=6ad755cf"></script><script src="js/flow-lines.js?v=6ad755cf"></script>
-<script src="js/dashboard.js?v=6ad755cf"></script>
+<script src="js/map-key.js?v=fdc59749"></script><script src="js/flow-lines.js?v=fdc59749"></script>
+<script src="js/dashboard.js?v=fdc59749"></script>
 </body>
 </html>
