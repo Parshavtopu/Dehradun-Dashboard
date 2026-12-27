@@ -19,7 +19,7 @@ import heapq
 
 SRC = sys.argv[1]
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, 'layers'); OLD = os.path.join(ROOT, 'data', 'vectors')
+OUT = os.path.join(ROOT, 'layers'); OLD = os.path.join(ROOT, 'tools', 'source')
 os.makedirs(OUT, exist_ok=True)
 G = os.path.join(SRC, 'GIS layer for paper'); UTM = 'EPSG:32644'
 o = lambda *a: os.path.join(OUT, *a)
@@ -45,7 +45,7 @@ def save(gdf, name, simp=0, prec=6):
     gdf.to_file(p, driver='GeoJSON', COORDINATE_PRECISION=prec, RFC7946='YES')
     print(name, len(gdf), os.path.getsize(p) // 1024, 'KB')
 
-old = lambda n: gpd.read_file(os.path.join(OLD, n + '.geojson')).to_crs(UTM)
+old = lambda n: gpd.read_file(os.path.join(OLD, n + '.geojson')).to_crs(UTM)   # only the columns used here; no contact details
 aoi['name'] = 'City outline (60 wards)'; save(aoi, 'city', 3)
 mask = gpd.GeoSeries([city.buffer(30000).envelope.difference(city)], crs=UTM)
 save(gpd.GeoDataFrame({'k': [1]}, geometry=mask), 'outside', 3)
@@ -53,20 +53,20 @@ save(gpd.GeoDataFrame({'k': [1]}, geometry=mask), 'outside', 3)
 st = gpd.read_file(os.path.join(G, 'Streamsfinal.shp')); st['order'] = st.grid_code.astype(int)
 st = gpd.clip(st[['order', 'geometry']], city); st = st[st.order >= 3].dissolve('order').reset_index()
 save(st, 'streams', 4, 5)
-w = old('ward_population')[['ward_no', 'ward_name', 'geometry']]
+w = old('smart_city/ward_population')[['ward_no', 'ward_name', 'geometry']]
 w['geometry'] = w.buffer(0); WARDS = w.copy()
 w = gpd.clip(w, city); w['geometry'] = w.geometry.apply(lambda g: g if g.geom_type.endswith('Polygon') else g.buffer(0))
 save(w[w.area > 1000], 'wards', 6, 5)
 rd = gpd.read_file(os.path.join(G, 'Road network.shp')).to_crs(UTM); save(gpd.clip(rd[['geometry']], city), 'main_roads', 2)
 ln = gpd.read_file(os.path.join(G, 'Lineaments.shp')).to_crs(UTM); save(gpd.clip(ln[['Type', 'geometry']], city), 'lineaments')
-dr = old('stw_drain'); save(gpd.clip(dr[['stw_name', 'geometry']], city), 'drains', 1)
+dr = old('smart_city/stw_drain'); save(gpd.clip(dr[['stw_name', 'geometry']], city), 'drains', 1)
 def pts(n, cols, out):
     x = old(n); x = x[x.within(city)][list(cols) + ['geometry']].rename(columns=cols); save(x, out); return x
-pts('scada_tubewell', {'location_of_source': 'name', 'rated_discharge_litter_per_minute': 'lpm'}, 'tubewells')
-pts('city_bus_stop', {'bus_stop_name': 'name'}, 'bus_stops')
-pts('environmental_sensor', {'junction_name': 'name'}, 'sensors')
-pts('swm_container', {'location': 'name', 'no_of_bins': 'bins'}, 'waste_bins')
-pts('fire_station', {'fire_station_name': 'name'}, 'fire_station')
+pts('smart_city/scada_tubewell', {'location_of_source': 'name', 'rated_discharge_litter_per_minute': 'lpm'}, 'tubewells')
+pts('smart_city/city_bus_stop', {'bus_stop_name': 'name'}, 'bus_stops')
+pts('smart_city/environmental_sensor', {'junction_name': 'name'}, 'sensors')
+pts('smart_city/swm_container', {'location': 'name', 'no_of_bins': 'bins'}, 'waste_bins')
+pts('smart_city/fire_station', {'fire_station_name': 'name'}, 'fire_station')
 
 FQ = rasterio.open(os.path.join(G, 'Flood Layers/Frequency_8_events.tif')); fq = FQ.read(1)
 tmp = tempfile.mkdtemp()
