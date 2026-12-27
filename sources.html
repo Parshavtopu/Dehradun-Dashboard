@@ -48,8 +48,9 @@
       <tr><th>Slum settlements, pockets</th><td>93</td><td>City Development Plan, Dehradun (2007), Map 3.1.1. Its sources are Dehradun Nagar Nigam, the State Urban Development Agency and field visits. The symbols were read from the PDF and fitted to today’s roads.</td><td>Half of the map’s road lines fall within 17 m of today’s roads and three quarters within 58 m. The map gives no names. Some places have been upgraded since 2007. Pockets within 150 m of a named place are not repeated.</td></tr>
       <tr><th>Parks and grounds</th><td>49, of 0.1 hectare or more</td><td>OpenStreetMap contributors, through Overture Maps, release 2026-12-16 (ODbL licence).</td><td>Volunteers map these, so some are missing. Several belong to schools or the army.</td></tr>
       <tr><th>Water tanks</th><td>33</td><td>OpenStreetMap contributors, through Overture Maps, release 2026-12-16.</td><td>Capacity is not recorded.</td></tr>
-      <tr><th>Rivers and streams</th><td>Stream order 3 and above</td><td>Drawn from SRTM ground height (Streamsfinal).</td><td>Lines can sit tens of metres from the real channel.</td></tr>
-      <tr><th>3D buildings</th><td>2,00,846 outlines</td><td>Google Open Buildings V3.</td><td>No building heights were measured. Every building is drawn 6 m tall, only to help you find your way.</td></tr>
+      <tr><th>Rivers and streams</th><td>6 river and 20 stream outlines, 105 ha</td><td>Smart City, copied 1 November 2026.</td><td>River islands are cut out. Survey date not recorded.</td></tr>
+      <tr><th>Stream lines, not shown on the map</th><td>Stream order 3 and above</td><td>Drawn from SRTM ground height (Streamsfinal).</td><td>Used for heights, distances to streams and the flood simulation. Lines can sit tens of metres from the real channel.</td></tr>
+      <tr><th>3D buildings</th><td>2,00,846 outlines</td><td>Google Open Buildings V3.</td><td>No building heights were measured. Every building is drawn 6 m tall, only to help you find your way. Outlines are not drawn inside the river and stream outlines, but all are counted.</td></tr>
       <tr><th>Wards, 100 present-day</th><td>86, whole or in part</td><td>Smart City</td><td></td></tr>
       <tr><th>Storm drains</th><td>834 pieces</td><td>Smart City</td><td>Only part of the city is mapped. Width and depth are blank, so the flood simulation uses one assumed size for all (see <a href="#flood">Flood simulation</a>).</td></tr>
       <tr><th>Tube wells</th><td>182</td><td>Smart City (SCADA)</td><td></td></tr>
@@ -116,7 +117,9 @@
   </ul>
   <h3>HEC-RAS 2D results</h3>
   <ul class="b">
-    <li><b>Run:</b> HEC-RAS 6.6, Diffusion Wave, 1,21,681 cells of 30 m, 10 second steps, 27 December 2026. The same ground, storms (once in 2, 10 and 25 years), runoff and roughness as above, without storm drains. Twelve rivers enter, draining 61 of the 66 km².</li>
+    <li><b>Run:</b> HEC-RAS 6.6, Diffusion Wave, 1,21,681 cells of 30 m, 10 second steps, 27 December 2026. The same ground, storms (once in 2, 10 and 25 years) and runoff as above, without storm drains.</li>
+    <li><b>Roughness:</b> the land cover values above inside the city. River channels have no value of their own, unlike the simulation above. The land cover layer stops at the city outline, so the 36% of the model area outside it uses 0.06.</li>
+    <li><b>Rivers:</b> twelve enter, draining 61 of the 66 km².</li>
     <li><b>Depth shown:</b> the greatest average depth in each cell.
       <div class="scroll"><table class="small-t"><thead><tr><th>Storm</th><th>15 cm or more</th><th>50 cm or more</th><th>1 m or more</th></tr></thead><tbody>
       <tr><td>2 years, 138 mm</td><td>8.24 km²</td><td>2.79 km²</td><td>1.10 km²</td></tr><tr><td>10 years, 191 mm</td><td>9.81 km²</td><td>3.49 km²</td><td>1.49 km²</td></tr><tr><td>25 years, 218 mm</td><td>10.46 km²</td><td>3.80 km²</td><td>1.69 km²</td></tr></tbody></table></div></li>
