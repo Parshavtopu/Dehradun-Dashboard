@@ -1,7 +1,7 @@
 /* Runs one storm off the main thread and posts a picture of the water every 5 minutes of storm time. */
-importScripts('flood-core.js');
+importScripts('flood-core.js' + self.location.search);      // the version is passed on
 var base;
-function get(u, k) { return fetch('../' + u).then(function (r) { if (!r.ok) throw new Error(u); return r[k](); }); }
+function get(u, k) { return fetch('../' + u + self.location.search).then(function (r) { if (!r.ok) throw new Error(u); return r[k](); }); }
 onmessage = function (e) {
   var s = e.data, every = 300;
   base = base || Promise.all([get('layers/sim.json', 'json'), get('layers/sim_terrain.bin', 'arrayBuffer'), get('layers/sim_cells.bin', 'arrayBuffer'), get('js/flood.wasm', 'arrayBuffer'), get('layers/drain_network.json', 'json')]);

@@ -30,4 +30,6 @@ A static site (no build step) published with GitHub Pages: https://parshavtopu.g
 `python tools/export_layers.py "<paper work folder>" "<output folder>"` writes every layer as GeoTIFF and GeoPackage with a source list.
 `python tools/import_hecras.py "Depth (Max).tif" "storm, version"` adds a HEC-RAS depth map to the site. Add `hecras10` or `hecras25` at the end for the 10-year or 25-year storm.
 
+Run `python tools/stamp.py` after any change to `css/`, `js/` or `layers/`, so browsers load the new files together. `node --test tests/version.test.js` checks it.
+
 Design rules are in `DESIGN.md`.
