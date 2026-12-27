@@ -4,18 +4,21 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dehradun water planning: decision support for IUWM</title>
 <meta name="description" content="Decision support for Integrated Urban Water Management in Dehradun: waterlogging, recharge, rooftop rainwater, park storage and a 3D flood simulation.">
-<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="vendor/maplibre-gl.css"><link rel="stylesheet" href="css/app.css?v=0805ce18">
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="vendor/maplibre-gl.css"><link rel="stylesheet" href="css/app.css?v=6ad755cf">
 </head>
 <body>
+<script src="js/theme.js?v=6ad755cf"></script>
 <div class="app" id="app">
   <header class="top">
     <a class="brand" href="index.html"><img src="favicon.svg" width="32" height="32" alt=""><span><b>Dehradun water planning</b><small>Decision support system, IUWM</small></span></a>
     <div class="right">
-      <button class="btn quiet" id="tourBtn" data-ic="help"><span class="long">Tour</span></button>
-      <a class="btn quiet" id="infoBtn" href="sources.html" data-ic="info"><span class="long">Data sources</span></a>
+      <button class="btn sq" id="lookBtn" title="Light or dark" aria-label="Dark look" aria-pressed="true"><span class="sun" data-ic="sun"></span><span class="moon" data-ic="moon"></span></button>
+      <button class="btn" id="tourBtn" data-ic="help"><span class="long">Tour</span></button>
+      <a class="btn" id="infoBtn" href="sources.html" data-ic="info"><span class="long">Data sources</span></a>
     </div>
   </header>
   <nav class="tabs" role="tablist" aria-label="Sections">
+    <i class="thumb" aria-hidden="true"></i>
     <button role="tab" data-tab="water" data-ic="drop" aria-controls="panel"><span>Waterlogging</span></button>
     <button role="tab" data-tab="homes" data-ic="homes" aria-controls="panel"><span>Settlements</span></button>
     <button role="tab" data-tab="save" data-ic="rain" aria-controls="panel"><span>Rainwater</span></button>
@@ -32,7 +35,10 @@
     <div class="float maptools"><button class="btn" id="layersBtn" data-ic="layers" aria-expanded="false" aria-controls="dock">Layers</button></div>
     <section class="float ruler" id="ruler" hidden aria-label="Measure"></section>
     <section class="float legend" id="legend" aria-label="Map key"></section>
-    <section class="float progress" id="progress" hidden aria-live="polite"><b id="pText">Simulating</b><progress id="pBar" max="1" value="0"></progress><button class="btn" id="pStop" style="margin-top:12px">Stop</button></section>
+    <section class="float progress" id="progress" aria-label="Progress"><p id="pText">Loading map data</p>
+      <div class="pct" id="pPct" role="progressbar" aria-labelledby="pText" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="pNum">0</span><small>%</small><i class="caret"></i></div>
+      <div class="run"><div class="steps2" id="pBars" aria-hidden="true"></div><p><span>Storm time <b id="pTime"></b><span id="pAll"></span></span><span>Flooded area <b id="pWet"></b></span></p></div>
+      <button class="btn" id="pStop">Stop</button></section>
     <section class="float player" id="player" hidden aria-label="Simulation player">
       <button class="btn main play" id="play" aria-label="Play"></button>
       <div class="stats"><div class="clock"><span>Time</span><b id="sT">0 h 00 min</b></div><div><span>Flooded area</span><b id="sA"></b></div><div><span>Maximum depth</span><b id="sD"></b></div><div><span>Buildings over 0.3 m</span><b id="sB"></b></div>
@@ -44,7 +50,7 @@
 </div>
 <div id="overlay"></div>
 <script src="vendor/maplibre-gl.js"></script><script src="vendor/pmtiles.js"></script>
-<script src="js/map-key.js?v=0805ce18"></script><script src="js/flow-lines.js?v=0805ce18"></script>
-<script src="js/dashboard.js?v=0805ce18"></script>
+<script src="js/map-key.js?v=6ad755cf"></script><script src="js/flow-lines.js?v=6ad755cf"></script>
+<script src="js/dashboard.js?v=6ad755cf"></script>
 </body>
 </html>
