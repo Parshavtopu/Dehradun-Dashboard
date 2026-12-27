@@ -44,3 +44,4 @@ b = transform_bounds('EPSG:3857', 4326, *rasterio.transform.array_bounds(h, w, t
 b2 = transform_bounds('EPSG:3857', 4326, *rasterio.transform.array_bounds(h2, w2, t2)); p = os.path.join(OUT, 'rasters.json'); R = json.load(open(p))
 R[KEY] = dict(file=KEY + '.png', bounds=[round(x, 7) for x in b2], note=sys.argv[2] if len(sys.argv) > 2 else '', classes=[dict(c=c, label=l, km2=round(float((k == i + 1).sum() * cell), 2)) for i, (c, l) in enumerate(zip(COL, LABEL))])
 json.dump(R, open(p, 'w'), indent=1); print('Added. Area by depth, km2:', {c['label']: c['km2'] for c in R[KEY]['classes']})
+import subprocess; subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'stamp.py')], check=True)      # so browsers fetch the new map

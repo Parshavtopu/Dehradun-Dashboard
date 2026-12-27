@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  var $ = function (id) { return document.getElementById(id); }, L = 'layers/';
+  var $ = function (id) { return document.getElementById(id); }, L = 'layers/', V = (document.currentScript.src.match(/\?v=\w+/) || [''])[0];      // V: the version from tools/stamp.py, so old and new files are never mixed
   /* el('p.small', {onclick: f}, 'text', child): text is always set as text, never as HTML */
   function el(tag, attrs) {
     var p = tag.split('.'), e = document.createElement(p[0] || 'div'), kids = [].slice.call(arguments, 2);
@@ -11,7 +11,7 @@
   var fmt = function (n) { return Number(n).toLocaleString('en-IN'); };
   var dist = function (m) { return m >= 1000 ? (m / 1000).toFixed(1) + ' km' : fmt(m) + ' m'; };
   var hm = function (s) { var m = Math.round(s / 60); return Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') + ' min'; };
-  function load(u) { return fetch(L + u).then(function (r) { if (!r.ok) throw new Error('Could not load ' + u); return r.json(); }); }
+  function load(u) { return fetch(L + u + V).then(function (r) { if (!r.ok) throw new Error('Could not load ' + u); return r.json(); }); }
   function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('ddn.' + k)); localStorage.setItem('ddn.' + k, JSON.stringify(v)); } catch (e) { return null; } }
 
   var S = { tab: 'water', others: false, open: null, pics: {}, base: 'street', fade: {}, fold: { risk: 0, city: 1 }, dock: store('dock') !== 0, on: { streams: 1, areas: 1, buildings: 1 }, list: store('list') || [], sim: null, view: 'now', t: 0, storm: 'two', rain: 138, hours: 12, runoff: 70, drain: 0.6, flow: true, part: 'parks', harvest: 25, all: false };
@@ -38,12 +38,12 @@
     var raster = function (t, a, z) { return { type: 'raster', tiles: [].concat(t), tileSize: 256, attribution: a, maxzoom: z || 19 }; };
     var src = { light: streets('light_all'), dark: streets('dark_all'), sat: raster(esri, 'Imagery © Esri, Maxar, Earthstar Geographics', 18),
       dem: { type: 'raster-dem', tiles: [here + L + 'terrain/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, minzoom: 9, maxzoom: 12, bounds: [77.88, 30.2, 78.22, 30.5] },
-      buildings: { type: 'vector', url: 'pmtiles://' + here + L + 'buildings.pmtiles', attribution: 'Buildings: Google Open Buildings V3' },
-      city: { type: 'geojson', data: D.city }, outside: { type: 'geojson', data: L + 'outside.geojson' }, streams: { type: 'geojson', data: L + 'rivers.geojson' }, areas: { type: 'geojson', data: D.areas }, homes: { type: 'geojson', data: D.homes }, parks: { type: 'geojson', data: D.parks } };
+      buildings: { type: 'vector', url: 'pmtiles://' + here + L + 'buildings.pmtiles' + V, attribution: 'Buildings: Google Open Buildings V3' },
+      city: { type: 'geojson', data: D.city }, outside: { type: 'geojson', data: L + 'outside.geojson' + V }, streams: { type: 'geojson', data: L + 'rivers.geojson' + V }, areas: { type: 'geojson', data: D.areas }, homes: { type: 'geojson', data: D.homes }, parks: { type: 'geojson', data: D.parks } };
     var names = [], ly = [{ id: 'bg', type: 'background', paint: { 'background-color': '#eef2f6' } }, { id: 'light', type: 'raster', source: 'light', paint: KEY ? {} : { 'raster-saturation': -0.75, 'raster-contrast': -0.15, 'raster-brightness-min': 0.12 } }, { id: 'dark', type: 'raster', source: 'dark', layout: { visibility: 'none' }, paint: KEY ? {} : { 'raster-saturation': -1, 'raster-brightness-min': 0.72, 'raster-brightness-max': 0.07, 'raster-opacity': 0.75 } }, { id: 'sat', type: 'raster', source: 'sat', layout: { visibility: 'none' } },
       { id: 'relief', type: 'hillshade', source: 'dem', paint: { 'hillshade-exaggeration': 0.35, 'hillshade-shadow-color': '#3b4a63', 'hillshade-highlight-color': '#ffffff' } }];
     if (KEY) ['light', 'dark'].forEach(function (k) { src[k + 'names'] = raster(carto(k + '_only_labels'), osm); names.push({ id: k + 'names', type: 'raster', source: k + 'names', layout: { visibility: 'none' } }); });      // place names over the terrain map
-    Object.keys(D.rasters).forEach(function (k) { var b = D.rasters[k].bounds; src['p_' + k] = { type: 'image', url: L + D.rasters[k].file, coordinates: [[b[0], b[3]], [b[2], b[3]], [b[2], b[1]], [b[0], b[1]]] }; ly.push({ id: 'p_' + k, type: 'raster', source: 'p_' + k, layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.7, 'raster-resampling': /^hecras/.test(k) ? 'linear' : 'nearest', 'raster-fade-duration': 0 } }); });
+    Object.keys(D.rasters).forEach(function (k) { var b = D.rasters[k].bounds; src['p_' + k] = { type: 'image', url: L + D.rasters[k].file + V, coordinates: [[b[0], b[3]], [b[2], b[3]], [b[2], b[1]], [b[0], b[1]]] }; ly.push({ id: 'p_' + k, type: 'raster', source: 'p_' + k, layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.7, 'raster-resampling': /^hecras/.test(k) ? 'linear' : 'nearest', 'raster-fade-duration': 0 } }); });
     ly.push.apply(ly, names); ly.push({ id: 'bldflat', type: 'fill', source: 'buildings', 'source-layer': 'buildings', minzoom: 14, paint: { 'fill-color': '#7c889a', 'fill-opacity': 0.45 } },
       { id: 'riverfill', type: 'fill', source: 'streams', paint: { 'fill-color': '#2f78d0', 'fill-opacity': 0.75 } }, { id: 'streams', type: 'line', source: 'streams', layout: { 'line-join': 'round' }, paint: { 'line-color': '#2f78d0', 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.8, 14, 1.4] } },
       { id: 'outside', type: 'fill', source: 'outside', paint: { 'fill-color': '#eef2f6', 'fill-opacity': 0.6 } },
@@ -76,7 +76,7 @@
 
   function thing(k) {              // optional point and line layers are fetched the first time they are switched on
     var t = THINGS[k]; if (!t[2] || map.getSource('t_' + k)) return;
-    map.addSource('t_' + k, { type: 'geojson', data: L + t[2] + '.geojson' });
+    map.addSource('t_' + k, { type: 'geojson', data: L + t[2] + '.geojson' + V });
     var line = { drains: 1.6, wards: 1.2, roads: 2.5 }[k];
     if (line) map.addLayer({ id: 't_' + k, type: 'line', source: 't_' + k, paint: { 'line-color': t[1], 'line-width': line } }, 'bld3d');
     else map.addLayer({ id: 't_' + k, type: 'circle', source: 't_' + k, paint: { 'circle-color': t[1], 'circle-radius': k === 'fire' ? 8 : k === 'reported' ? 6 : 4.5, 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
@@ -474,7 +474,7 @@
     $('chart').innerHTML = s;                        // numbers only
   }
   function run() {
-    if (S.busy) return; stop(); if (worker) worker.terminate(); worker = new Worker('js/flood-worker.js'); S.busy = true; clearWet();
+    if (S.busy) return; stop(); if (worker) worker.terminate(); worker = new Worker('js/flood-worker.js' + V); S.busy = true; clearWet();
     var s = { rain: S.rain, hours: S.hours, runoff: S.runoff, drain: S.drain }; if (s.drain) S.on.drains = 1; else delete S.on.drains; $('progress').hidden = false; $('pText').textContent = 'Preparing terrain'; $('pBar').value = 0; $('run').disabled = true;
     worker.onmessage = function (e) {
       var d = e.data;
