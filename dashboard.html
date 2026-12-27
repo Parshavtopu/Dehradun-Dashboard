@@ -5,10 +5,10 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; media-src 'self'; img-src 'self' data: blob: https://*.basemaps.cartocdn.com https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' blob: https://*.basemaps.cartocdn.com https://tile.openstreetmap.org https://server.arcgisonline.com; base-uri 'none'; form-action 'none'">
 <title>Dehradun water planning: decision support for IUWM</title>
 <meta name="description" content="Decision support for Integrated Urban Water Management in Dehradun: waterlogging, recharge, rooftop rainwater, park storage and a 3D flood simulation.">
-<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="vendor/maplibre-gl.css"><link rel="stylesheet" href="css/app.css?v=4286fc10">
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="vendor/maplibre-gl.css"><link rel="stylesheet" href="css/app.css?v=79a3a9b2">
 </head>
 <body>
-<script src="js/theme.js?v=4286fc10"></script>
+<script src="js/theme.js?v=79a3a9b2"></script>
 <div class="app" id="app">
   <header class="top">
     <a class="brand" href="index.html" title="Dehradun water planning, first page"><img src="favicon.svg" width="32" height="32" alt=""><span><b>Dehradun water planning</b><small>Decision support system, IUWM</small></span></a>
@@ -37,7 +37,6 @@
       <div class="chipline"><button class="mapchip" id="layersBtn" data-ic="layers" aria-expanded="false" aria-controls="dock"><span id="layName">Layers</span></button><button class="mapchip" id="baseBtn" data-ic="image" aria-controls="dock"><span id="baseName">Terrain</span></button></div></header>
     <div class="zoomer" id="zoomer" role="group" aria-label="Zoom"></div>
     <div class="pill" id="mapTools" role="group" aria-label="Map tools"></div>
-    <section class="float keybar" id="keybar" hidden aria-label="Map key"></section>
     <section class="float ruler" id="ruler" hidden aria-label="Measure"></section>
     <section class="float legend" id="legend" aria-label="Map key"></section>
     <section class="float progress" id="progress" aria-label="Progress"><p id="pText">Loading map data</p>
@@ -46,7 +45,7 @@
       <button class="btn" id="pStop">Stop</button></section>
     <section class="float player" id="player" hidden aria-label="Simulation player">
       <button class="btn main play" id="play" aria-label="Play"></button>
-      <div class="stats"><div class="clock"><span>Time</span><b id="sT">0 h 00 min</b></div><div><span>Flooded area</span><b id="sA"></b></div><div><span>Maximum depth</span><b id="sD"></b></div><div><span>Buildings over 0.3 m</span><b id="sB"></b></div>
+      <div class="stats"><div class="clock"><span>Time</span><b id="sT">0 h 00 min</b></div><div><span>Rainfall</span><b id="sR"></b></div><div><span>Flooded area</span><b id="sA"></b></div><div><span>Maximum depth</span><b id="sD"></b></div><div><span>Buildings over 0.3 m</span><b id="sB"></b></div>
         <div class="seg" role="group" aria-label="What to show"><button id="vNow" aria-pressed="true">Current</button><button id="vMax" aria-pressed="false">Maximum</button></div></div>
       <div class="time"><svg id="chart" viewBox="0 0 1000 54" preserveAspectRatio="none" aria-hidden="true"></svg><div class="river"><div class="fill" id="fill" aria-hidden="true"><i></i><i></i></div><b id="pc" aria-hidden="true"></b><input type="range" id="scrub" min="0" max="1" step="any" value="0" aria-label="Time in the storm"></div><div class="ends"><span class="keys"><i class="r"></i>Rainfall<i class="a"></i>Flooded area</span><span>Storm time <b id="tEnd"></b></span></div></div>
     </section>
@@ -56,7 +55,7 @@
 </div>
 <div id="overlay"></div>
 <script src="vendor/maplibre-gl.js"></script><script src="vendor/pmtiles.js"></script>
-<script src="js/map-key.js?v=4286fc10"></script><script src="js/flow-lines.js?v=4286fc10"></script>
-<script src="js/dashboard.js?v=4286fc10"></script>
+<script src="js/map-key.js?v=79a3a9b2"></script><script src="js/flow-lines.js?v=79a3a9b2"></script><script src="js/rain.js?v=79a3a9b2"></script>
+<script src="js/dashboard.js?v=79a3a9b2"></script>
 </body>
 </html>

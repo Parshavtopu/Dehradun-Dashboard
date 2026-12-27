@@ -26,7 +26,7 @@
         if (l.in && l.k.some(function (k) { return k >= 0 && flow[0][k] > 0.002; })) near.push(l); }); }
     }
     function step(dt) {
-      var far = Math.min(1, Math.max(0, (map.getZoom() - 11) / 3)), want = Math.min(260 + 1040 * far, here.length * 5) | 0, i, d, bins = [[], [], []]; dots.length = Math.min(dots.length, want); while (dots.length < want) dots.push({ age: 9, life: 0 });
+      var far = Math.min(1, Math.max(0, (map.getZoom() - 11) / 3)), want = Math.min(90 + 330 * far, here.length * 2) | 0, i, d, bins = [[], [], []]; dots.length = Math.min(dots.length, want); while (dots.length < want) dots.push({ age: 9, life: 0 });
       for (i = 0; i < dots.length; i++) {
         d = dots[i]; d.age += dt;
         if (d.age > d.life) { var c = here[Math.random() * here.length | 0]; d.c = c % W + Math.random() - 0.5; d.r = Math.floor(c / W) + Math.random() - 0.5; d.age = 0; d.life = 0.7 + Math.random() * 1.6; d.x = null; }
@@ -36,8 +36,8 @@
         if (d.x !== null) bins[s < 0.3 ? 0 : s < 1 ? 1 : 2].push(d.x, d.y, x, y); d.x = x; d.y = y;
         var pc = Math.max(0.6, Math.hypot(sx[k + 1] - sx[k], sy[k + 1] - sy[k]) * 0.5 + Math.hypot(sx[k + W] - sx[k], sy[k + W] - sy[k]) * 0.5), go = (16 + 42 * Math.sqrt(s)) * dt / pc / s; d.c += u * go; d.r += v * go;
       }
-      [['rgba(255,255,255,.5)', 1.1], ['rgba(255,255,255,.75)', 1.4], ['rgba(255,255,255,1)', 1.8]].forEach(function (t, n) { stroke(bins[n], t[0], t[1] * (0.6 + 0.4 * far)); });
-      var total = near.reduce(function (t, l) { return t + l.all; }, 0), seg = []; want = near.length ? Math.min(420, Math.max(Math.min(near.length, 60), total / (70 - 44 * far) | 0)) : 0; drops.length = Math.min(drops.length, want); while (drops.length < want) drops.push({ l: null });
+      [['rgba(255,255,255,.26)', 1], ['rgba(255,255,255,.38)', 1.2], ['rgba(255,255,255,.52)', 1.4]].forEach(function (t, n) { stroke(bins[n], t[0], t[1] * (0.6 + 0.4 * far)); });
+      var total = near.reduce(function (t, l) { return t + l.all; }, 0), seg = []; want = near.length ? Math.min(130, Math.max(Math.min(near.length, 24), total / (190 - 100 * far) | 0)) : 0; drops.length = Math.min(drops.length, want); while (drops.length < want) drops.push({ l: null });
       for (i = 0; i < drops.length; i++) {
         d = drops[i]; d.age += dt;
         if (!d.l || d.age > 2.4 || d.l.stamp !== stamp) { var z = Math.random() * total, n = 0; while (n < near.length - 1 && z > near[n].all) z -= near[n++].all; d.l = near[n]; d.at = z; d.age = Math.random() * 0.8; d.x = null; }
@@ -46,7 +46,7 @@
         var link = d.l.k[m], Q = link < 0 ? 0 : flow[0][link]; if (Q <= 0.002) { d.l = null; continue; }
         var e = d.l.len[m] ? Math.min(1, rest / d.l.len[m]) : 0, X = d.l.s[m][0] + (d.l.s[m + 1][0] - d.l.s[m][0]) * e, Y = d.l.s[m][1] + (d.l.s[m + 1][1] - d.l.s[m][1]) * e; if (d.x !== null) seg.push(d.x, d.y, X, Y); d.x = X; d.y = Y; d.at += (16 + 42 * Math.sqrt(flow[1][link])) * dt;
       }
-      stroke(seg, '#5dffdc', 1.2 + 1.2 * far);
+      stroke(seg, 'rgba(93,255,220,.55)', 1 + 0.7 * far);
     }
     function stroke(p, c, w) { if (!p.length) return; cx.strokeStyle = c; cx.lineWidth = w; cx.lineCap = 'round'; cx.beginPath(); for (var i = 0; i < p.length; i += 4) { cx.moveTo(p[i], p[i + 1]); cx.lineTo(p[i + 2], p[i + 3]); } cx.stroke(); }
     function wipe() { size(); cx.clearRect(0, 0, cv.w, cv.h); }
