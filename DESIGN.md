@@ -36,6 +36,7 @@ Noto Sans, one family, weights 400, 600 and 700. It covers Hindi in the same des
 ## Layout
 - Laptop: sections across the top, the layer panel fixed at the left (296 px), the map, and the data panel at the right (380 px). The layer panel can be hidden; the map key then moves onto the map.
 - Layer panel: base map, then folding groups (Surface, Water, Waterlogging, City). An active layer opens its key and its own transparency slider. Surfaces start at 30%, overlays at 0%.
+- Markers are plain dots without numbers. The name shows on hover or keyboard focus, and a click opens the card with all figures.
 - Pop-ups: every marker, point, drain and ward opens a card on the map with its type, name and figures. Details opens the full record at the right.
 - Map tools at the top right: zoom, north, full extent, measure, full screen, map image. Coordinates sit beside the scale bar.
 - The arrangement follows the Gwalior City Water Information Network of NIUA and UNESCO (iuwm.niua.in).
