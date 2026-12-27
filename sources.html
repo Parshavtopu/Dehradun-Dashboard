@@ -92,7 +92,7 @@
   <p class="small" style="margin-top:8px">Master Plan 2041, Part 2, PDF page 49. The space is for trees, open land and parks. Check the final notified plan before using these distances.</p>
 
   <h2 id="flood">Flood simulation</h2>
-  <p>The test solves 2D surface flow on the 29.5 m ground grid of the city plus about 590 m around it: 1,25,920 cells. It uses a simplified form of the shallow water equations (local inertial; Bates and others 2010, de Almeida and others 2012). It is <b>not HEC-RAS</b>, but a full HEC-RAS 2D model can be built from the files below. <a href="hecras.html">Steps for HEC-RAS</a>.</p>
+  <p>The test solves 2D surface flow on the 29.5 m ground grid of the city plus about 590 m around it: 1,25,920 cells. It uses a simplified form of the shallow water equations (local inertial; Bates and others 2010, de Almeida and others 2012). It is <b>not HEC-RAS</b>. A HEC-RAS 2D result for the 138 mm storm is a separate map layer, described below. <a href="hecras.html">Steps for HEC-RAS</a>.</p>
   <h3>What goes in</h3>
   <ul class="b">
     <li><b>Ground:</b> the December height layer. Height bumps that block streams were cut through, and small pits were filled. In 30 m data most pits are errors and would show as false ponds. This also means the test shows rivers and nalas, not water standing in a street.</li>
@@ -113,6 +113,13 @@
     <li>The solver matches known answers: still water stays still, water is neither made nor lost, flow on a slope reaches the Manning depth within 1%, and rain on a slope drains as theory says within 5%.</li>
     <li>It does <b>not</b> match the 34 reported waterlogging places better than chance. That is expected, because those are mostly street and drain problems that this ground data cannot show.</li>
     <li>It has not been compared with a measured flood depth. None was available.</li>
+  </ul>
+  <h3>HEC-RAS 2D result</h3>
+  <ul class="b">
+    <li><b>Run:</b> HEC-RAS 6.6, Diffusion Wave, 1,21,681 cells of 30 m, 10 second steps, 27 December 2026. The same ground, 138 mm storm, runoff and roughness as above, without storm drains. Twelve rivers enter, draining 61 of the 66 km².</li>
+    <li><b>Depth shown:</b> the greatest average depth in each cell. 8.24 km² of the city is 15 cm deep or more, and 1.10 km² is 1 m or more.</li>
+    <li><b>Checks:</b> the volume error is 0.23%, and the rain in the model is 96.6 mm (70% of 138 mm).</li>
+    <li>It does <b>not</b> match the 34 reported waterlogging places better than chance (AUC 0.55, likely range 0.45 to 0.65; 0.5 is chance). It has not been calibrated or compared with a measured flood depth.</li>
   </ul>
   <h3>Data needed for a reliable model</h3>
   <p>A drone or surveyed ground model, river cross-sections, measured river flow, and drain sizes.</p>
