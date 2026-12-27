@@ -42,7 +42,7 @@ Outfit for English, thin and large for key figures, with Noto Sans behind it for
 - Markers are plain dots without numbers. The name shows on hover or keyboard focus, and a click opens a card beside the dot with all figures.
 - Every point, drain and ward also opens a card. The arrow in the card opens the record in the left cards.
 - Map tools at the top right: layers, measure, north, full screen, map image. Zoom sits at the lower left.
-- Outside the city the ground is a grey satellite relief, so that colour marks the city.
+- Outside the city the ground is a grey satellite relief, so that colour marks the city. The map has straight edges with no fade, and it cannot be moved past its background tiles (`tools/landscape.py`, `tools/terrain_tiles.py`).
 - Phone: map on top, cards below, tabs along the bottom edge.
 
 ## Motion
