@@ -16,13 +16,15 @@
 - One icon set: 24 px grid, line only.
 
 ## Colour (tokens in `css/app.css`)
-| Token | Light | Flood simulation (dark) | Use |
+The site opens in the light look. The switch at the top right slides to the dark look on every page (`js/theme.js`); the choice is kept in the browser.
+
+| Token | Light | Dark | Use |
 |---|---|---|---|
-| ground | `#eef2f6` | `#0c1524` | page and empty map |
-| surface | `#ffffff` | `#14213a` | panels |
-| ink / soft | `#12233d` / `#4a5b73` | `#f1f5fb` / `#b4c3da` | text |
-| brand | `#14467c` | `#6fb3ff` | actions, selected |
-| warn | `#7a4300` on `#fdf0db` | `#ffd18f` on `#3a2c17` | limits and cautions |
+| ground | `#f7f8fa` | neutral near black | page and empty map |
+| pick | near black | `#f4f4f5` | selected tab, switch, main button |
+| focus | `#1f6fd6` | `#6fb3ff` | keyboard focus ring |
+
+Blue is the one accent: the dot after the title, the scroll handle, the water bar. No orange lines in the interface; orange is kept for data.
 
 Data scales go from light to dark so they read in greyscale and with colour-blind vision:
 - Water signal: `#ffe29a #fdae4b #e0600f #8a1c06`
@@ -31,17 +33,19 @@ Data scales go from light to dark so they read in greyscale and with colour-blin
 - Height above stream: dark blue is lowest, because low ground is what matters
 
 ## Type
-Noto Sans, one family, weights 400, 600 and 700. It covers Hindi in the same design, so a Hindi version can follow. Headings 22 px in panels, body 16 px, notes 14 to 15 px.
+Outfit for English, thin and large for key figures, with Noto Sans behind it for Hindi. Decimals are drawn lighter than the whole number. Areas are in km².
 
 ## Layout
-- Laptop: sections across the top, the layer panel fixed at the left (296 px), the map, and the data panel at the right (380 px). The layer panel can be hidden; the map key then moves onto the map.
-- Layer panel: base map, then folding groups (Surface, Water, Waterlogging, City). An active layer opens its key and its own transparency slider. Surfaces start at 30%, overlays at 0%.
-- Markers are plain dots without numbers. The name shows on hover or keyboard focus, and a click opens the card with all figures.
-- Pop-ups: every marker, point, drain and ward opens a card on the map with its type, name and figures. Details opens the full record at the right.
-- Map tools at the top right: zoom, north, full extent, measure, full screen, map image. Coordinates sit beside the scale bar.
-- The arrangement follows the Gwalior City Water Information Network of NIUA and UNESCO (iuwm.niua.in).
-- Phone: map on top, panel below, tabs along the bottom edge.
-- The flood simulation turns dark so that water is the brightest thing on screen, as in the reference video.
+- Laptop: sections across the top, cards at the left, the map across the rest with its title and two chips on it, the key strip at the bottom. The layer panel opens at the right from the layers button.
+- The cards scroll in a dark groove with a blue handle. Back to top appears after scrolling.
+- An active layer has its own transparency slider. Surfaces start at 30%, overlays at 0%.
+- Markers are plain dots without numbers. The name shows on hover or keyboard focus, and a click opens a card beside the dot with all figures.
+- Every point, drain and ward also opens a card. The arrow in the card opens the record in the left cards.
+- Map tools at the top right: layers, measure, north, full screen, map image. Zoom sits at the lower left.
+- Outside the city the ground is a grey satellite relief, so that colour marks the city.
+- Phone: map on top, cards below, tabs along the bottom edge.
 
 ## Motion
-Only answers to an action: flying to a place, playing the flood, moving between tutorial steps. Flow lines in the flood simulation move all the time, because the movement is the data: white `#ffffff` for surface water, green `#5dffdc` for storm drains. Respects "reduce motion" (flow lines become still streaks).
+The first page plays a film of the site's own 2-year simulation (`tools/start_film.js`). While the flood is computed, the percentage is the share of storm time steps done. The bar in the flood player fills like water and shows the share of storm time.
+
+Elsewhere, only answers to an action: flying to a place, playing the flood, moving between tutorial steps. Flow lines in the flood simulation move all the time, because the movement is the data: white `#ffffff` for surface water, green `#5dffdc` for storm drains. Respects "reduce motion" (flow lines become still streaks).
