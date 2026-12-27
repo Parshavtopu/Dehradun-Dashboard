@@ -1,6 +1,6 @@
 """Put a HEC-RAS result on the dashboard.
 
-    python tools/import_hecras.py "Depth (Max).tif" "Once in 2 years, 138 mm, HEC-RAS 7.0.2"
+    python tools/import_hecras.py "Depth (Max).tif" "Once in 2 years, 138 mm, HEC-RAS 6.6"
 
 Takes the depth raster (metres) exported from RAS Mapper and adds it to layers/ as a map colour called
 "HEC-RAS flood depth". Needs: rasterio numpy pillow.
