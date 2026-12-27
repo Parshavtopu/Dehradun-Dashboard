@@ -9,7 +9,7 @@ terrain_original.tif          The same before cutting and filling.
 perimeter_2D_area.shp         2D flow area: the city outline plus about 590 m. Its .prj file sets the projection.
 city_outline_60_wards.shp     City outline.
 boundary_lines.shp            Inflow 1-12 (150 m each) and Out 1-12, just outside the 2D area. Import them in RAS Mapper.
-flow_2_years_138mm.u01        HEC-RAS 6.6 flow file for the 138 mm storm. Needs the area name Dehradun2D and these lines.
+flow_*.u01                    HEC-RAS 6.6 flow files for the 138, 191 and 218 mm storms. They need the area name Dehradun2D and these lines.
 river_inflow_points.shp       Where rivers enter. "inflow" matches the inflow columns in the storm tables. km2 is the land upstream.
 landcover_worldcover.tif      Land cover codes.   mannings_n.csv: a starting roughness for each code.
 storms/*.csv                  Rain and river flow every 15 minutes for four storms, the same as the website's flood test.

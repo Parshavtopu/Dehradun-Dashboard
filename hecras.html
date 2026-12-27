@@ -10,7 +10,7 @@
   <div class="topbar noprint"><a class="btn" href="dashboard.html#flood">‹ Back to the map</a><b>HEC-RAS steps</b></div>
   <h1>Run a 2D HEC-RAS model of Dehradun on your computer</h1>
   <p>The flood simulation on this site is a simplified model. HEC-RAS is the free program of the US Army Corps of Engineers that engineers use for river floods. It runs only on a Windows computer, not in a browser. These steps build the model from files prepared for the city, and then show its result on this site.</p>
-  <p class="note">The 2-year storm was run with these files in HEC-RAS 6.6 on 27 December 2026. Menu names can change a little between versions. In RAS Mapper windows a click may only select a button; press the space bar to press it.</p>
+  <p class="note">The 2-year, 10-year and 25-year storms were run with these files in HEC-RAS 6.6 on 27 December 2026. Menu names can change a little between versions. In RAS Mapper windows a click may only select a button; press the space bar to press it.</p>
   <h2>What you need</h2>
   <ul class="b">
     <li>Windows 10 or 11 (64-bit), with permission to install programs, and about 10 GB of free space. 16 GB of memory is comfortable.</li>
@@ -58,7 +58,7 @@
     <li><b>Rain.</b> Add the 2D area <code>Dehradun2D</code> to the table, choose <b>Precipitation Hydrograph</b> and paste the runoff rain column at 15 minutes.</li>
     <li><b>Save</b> the flow data as <code>2 years 138 mm</code>.</li>
   </ol>
-  <p><b>Shorter way for this storm:</b> close the project, copy <code>flow_2_years_138mm.u01</code> into the project folder as <code>Dehradun.u01</code>, add the line <code>Unsteady File=u01</code> to <code>Dehradun.prj</code> in Notepad, and open the project again. All 24 lines and the rain are then filled in.</p>
+  <p><b>Shorter way:</b> close the project, copy <code>flow_2_years_138mm.u01</code> into the project folder as <code>Dehradun.u01</code>, add the line <code>Unsteady File=u01</code> to <code>Dehradun.prj</code> in Notepad, and open the project again. All 24 lines and the rain are then filled in. Files for the 10-year and 25-year storms (<code>flow_10_years_191mm.u01</code>, <code>flow_25_years_218mm.u01</code>) work the same way.</p>
 
   <h2>Part 5. Run it</h2>
   <ol class="steps">
@@ -66,7 +66,7 @@
     <li><b>Tick all parts:</b> Geometry Preprocessor, Unsteady Flow Simulation and Post Processor.</li>
     <li><b>Set the time.</b> The storm table lasts 15 hours, so run from 00:00 to 15:00 on the same day as the storm table. Use a computation interval of <b>10 seconds</b> and a mapping interval of <b>15 minutes</b>.</li>
     <li><b>Choose the equations.</b> In <b>Options, Calculation Options and Tolerances</b>, open the <b>2D Flow Options</b> tab. Set the number of cores to about 6; using all 16 was much slower here. Start with <b>Diffusion Wave</b>. When that works, save a second plan with <b>SWE-ELM</b> and compare. Dehradun is steep, so the second one matters.</li>
-    <li><b>Click Compute</b> and keep the computation window in front. The two runs here took about 37 and 68 minutes. The program is much slower with its window behind others. A red line saying that <code>wmic</code> is not recognised does no harm. Read the messages at the end.</li>
+    <li><b>Click Compute</b> and keep the computation window in front. The runs here took 31 to 68 minutes each. The program is much slower with its window behind others. A red line saying that <code>wmic</code> is not recognised does no harm. Read the messages at the end.</li>
   </ol>
 
   <h2>Part 6. Check the result before you trust it</h2>
@@ -75,7 +75,7 @@
     <li><b>Rain total:</b> in RAS Mapper, the accumulated precipitation at the end should be about <b>97 mm</b> for this storm (70% of 138 mm). If it is far from that, the rain table was read in another unit or interval. The millimetre figure in the 6.6 message window can be wrong; its volume, about 10.6 million m³, is right.</li>
     <li><b>Courant number:</b> map it in RAS Mapper. Aim for 2 or less with Diffusion Wave and 1 or less with SWE-ELM. If it is higher, use a shorter interval such as 2 seconds.</li>
     <li><b>Edges:</b> no deep pool should stand against the orange edge. If one does, extend an outflow line there.</li>
-    <li><b>Outflow:</b> take the total from the water balance (14.0 million m³ here). The flow listed for Out 10 is too high, because HEC-RAS lists water leaving through a cell that is almost dry.</li>
+    <li><b>Outflow:</b> take the total from the water balance (14.0 million m³ for the 2-year storm). The flow listed for Out 10 does not agree with that balance in any of the three storms, so do not use it.</li>
     <li><b>Real floods:</b> compare with a flood mark or photo of a known date before using any depth. The 11 August 2025 storm file is made for that.</li>
   </ul>
 
@@ -87,7 +87,8 @@
     <li><b>Export the depth.</b> The depth map on this site shows the average depth in each 30 m cell. An export from RAS Mapper subtracts the ground from the water level instead, and shows more shallow water on slopes. Right-click the result and choose <b>Add New Results Map Layer</b>. Set <b>Map Type</b> to <b>Depth</b>, <b>Profile</b> to <b>Maximum</b> and <b>Output Mode</b> to <b>Stored</b>, <b>Raster</b>. Click <b>Add Map</b>, then compute the stored map. A GeoTIFF appears in a folder named after the plan’s short ID.</li>
     <li><b>Add it to the site.</b> Find the .tif whose name starts with <code>Depth (Max)</code>. Install Python, open a command window in the website folder and run this with your own file name:
       <pre>pip install rasterio numpy pillow
-python tools/import_hecras.py "C:\RAS\Dehradun\T2\Depth (Max).tif" "Once in 2 years, 138 mm, HEC-RAS 6.6"</pre></li>
+python tools/import_hecras.py "C:\RAS\Dehradun\T2\Depth (Max).tif" "138 mm in 12 hours, HEC-RAS 6.6"</pre>
+      For the other storms add <code>hecras10</code> or <code>hecras25</code> at the end.</li>
     <li><b>Look at it.</b> Open the dashboard, then <b>Layers</b>, and choose <b>HEC-RAS flood depth</b>. Upload the changed <code>layers</code> folder to GitHub to publish it.</li>
   </ol>
 
