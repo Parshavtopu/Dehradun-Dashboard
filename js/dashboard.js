@@ -638,7 +638,8 @@
   document.querySelectorAll('[data-ic]').forEach(function (b) { b.prepend(icon(b.dataset.ic)); });
   $('layersBtn').onclick = $('baseBtn').onclick = function () { dock(!S.dock); }; $('dockClose').onclick = function () { dock(false); $('layersBtn').focus(); }; $('dockReset').onclick = resetLayers;
   document.addEventListener('pointerdown', function (e) { if (innerWidth < 861 && S.dock && S.step == null && !e.target.closest('#dock, #layersBtn, #mapTools')) dock(false); });
-   document.addEventListener('look', function () { S.dark = document.body.classList.contains('dark'); if (lut) paint(); if (S.sim) draw(); refresh(); if (!S.open) { var y = $('panel').scrollTop; panel(); $('panel').scrollTop = y; } }); $('tourBtn').onclick = function () { tour(0); };
+   document.addEventListener('look', function () { S.dark = document.body.classList.contains('dark'); if (lut) paint(); if (S.sim) draw(); refresh(); if (!S.open) { var y = $('panel').scrollTop; panel(); $('panel').scrollTop = y; } }); $('panel').addEventListener('scroll', function () { $('topBtn').classList.toggle('on', this.scrollTop > 240); }, { passive: true }); $('topBtn').onclick = function () { $('panel').scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); $('panel').focus({ preventScroll: true }); };
+  $('tourBtn').onclick = function () { tour(0); };
   $('play').onclick = function () { if (S.playing) stop(); else play(); }; $('scrub').oninput = function () { stop(); S.view = 'now'; press(); S.t = Math.min(+this.value, S.sim.frames.length - 1); draw(); };
   $('vNow').onclick = function () { S.view = 'now'; press(); draw(); }; $('vMax').onclick = function () { if (!S.sim.max) return; stop(); S.view = 'max'; press(); draw(); };
   $('pStop').onclick = function () { end(); S.sim = null; panel(); refresh(); }; button();
