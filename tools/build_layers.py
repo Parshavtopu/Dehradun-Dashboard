@@ -302,10 +302,7 @@ with zipfile.ZipFile(o('dehradun_hecras_inputs.zip'), 'w', zipfile.ZIP_DEFLATED)
         for n in sorted(fs_): f.write(os.path.join(r_, n), os.path.join('dehradun_hecras_inputs', os.path.relpath(os.path.join(r_, n), hp)))
 
 # ------------------------------------------------------------------ 3D buildings (vector tiles) and terrain tiles
-bb_ = b[['geometry']].copy(); bb_['c'] = bi * ww + bj; bb_['m2'] = b.area_in_me.round().astype(int)
-bb_.to_crs(4326).to_file(tmp + '/b.geojsonl', driver='GeoJSONSeq', COORDINATE_PRECISION=7)
-subprocess.run(['tippecanoe', '-q', '-f', '-o', o('buildings.pmtiles'), '-l', 'buildings', '-Z13', '-z15', '--generate-ids', '--no-feature-limit', '--no-tile-size-limit', '--no-tiny-polygon-reduction', tmp + '/b.geojsonl'], check=True)
-print('buildings', os.path.getsize(o('buildings.pmtiles')) // 1024, 'KB')
+subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'building_tiles.py'), os.path.join(G, 'Building V3/Building_FootprintV3.shp')], check=True)      # needs layers/rivers.geojson
 import math
 n_t = 0
 for zoom in range(9, 13):
