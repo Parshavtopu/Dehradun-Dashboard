@@ -296,6 +296,7 @@ for nm, mm in (('once_in_2_years_138mm', 138), ('once_in_10_years_191mm', 191), 
 gpd.GeoDataFrame([dict(inflow=k_ + 1, name=i['name'], km2=i['km2']) for k_, i in enumerate(big_in)], geometry=gpd.points_from_xy([XF.c + (i['c'] + .5) * d for i in big_in], [XF.f + (i['r'] + .5) * XF.e for i in big_in]), crs=UTM).to_file(hp + '/river_inflow_points.shp')
 print('inflow points in HEC-RAS pack', len(big_in), sum(i['km2'] for i in big_in), 'of', sum(i['km2'] for i in inlets), 'km2')
 shutil.copy(os.path.join(ROOT, 'tools', 'hecras_readme.txt'), hp + '/README.txt')
+for n in os.listdir(os.path.join(ROOT, 'tools', 'hecras')): shutil.copy(os.path.join(ROOT, 'tools', 'hecras', n), hp)  # boundary lines, extended terrain, flow file
 with zipfile.ZipFile(o('dehradun_hecras_inputs.zip'), 'w', zipfile.ZIP_DEFLATED) as f:
     for r_, _, fs_ in sorted(os.walk(hp)):
         for n in sorted(fs_): f.write(os.path.join(r_, n), os.path.join('dehradun_hecras_inputs', os.path.relpath(os.path.join(r_, n), hp)))
