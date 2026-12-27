@@ -122,7 +122,7 @@
     ['streams', 'riverfill'].forEach(function (k) { show(k, S.on.streams && !(flood && S.sim)); }); show('areas', S.on.areas && !flood); show('areafill', S.on.areas && !flood);
     Object.keys(THINGS).forEach(function (k) { if (!THINGS[k][2]) return; if (S.on[k]) thing(k); show('t_' + k, !!S.on[k]); var l = map.getLayer('t_' + k); if (l) set('t_' + k, l.type + '-color', hue(k)); });
     show('bldflat', !flood && (S.on.buildings || S.tab === 'save' && S.part === 'roofs')); show('bld3d', flood && !!S.on.buildings); show('water', flood && !!S.sim); show('t_reported', !!S.on.reported);
-    if (!flood !== !S.was3d) { S.was3d = flood; map.setTerrain(flood ? { source: 'dem', exaggeration: 1 } : null); move('easeTo', { pitch: flood ? map.getZoom() > 13 ? 55 : 20 : 0, bearing: 0, duration: 800 }); }
+    if (!flood !== !S.was3d) { S.was3d = flood; map.setTerrain(flood ? { source: 'dem', exaggeration: 1 } : null); if (flood) lighten(); move('easeTo', { pitch: flood ? map.getZoom() > 13 ? 55 : 20 : 0, bearing: 0, duration: 800 }); }
     $('player').hidden = !(flood && S.sim && !S.busy); frame();
     if (flowing) flowing.show(flood && !!S.sim && S.flow); Object.keys(S.fade).forEach(fade); makePins(); legend(); drawer(); count(); names();
   }
@@ -511,7 +511,7 @@
     if (near.length) p.append(cols('Settlement', 'Depth within 60 m'), el('ul.rows', {}, near.slice(0, 8).map(function (x, i) { return row({ n: i + 1, cls: '.blue', name: x[0].properties.name, v: x[1].toFixed(1), u: 'm', bar: bar(x[1] / near[0][1], '#4096ff'), go: function () { fly(x[0].geometry.coordinates, 16); } }); })));
     p.append(el('div.chips', {}, [['Rispana Bridge', [78.057023, 30.295023]], ['GMS Road', [78.0165, 30.2999]], ['Doon University', [78.0465, 30.2665]]].map(function (x) { return el('button.chip', { onclick: function () { fly(x[1], 16); } }, icon('pin'), x[0]); }), el('button.chip', { onclick: saveRun }, icon('down'), 'Flow data (CSV)')));
   }
-  var worker, SC = 4, cv, cx, img, px, lut, grid, damp, kern;
+  var worker, SC = 2, cv, cx, img, px, lut, grid, damp, kern;
   function paint() {
     hues(); lut = new Uint32Array(500);      // colour of each class at its middle depth, blended in between
     var at = [0.325, 0.75, 1.5, 2.75, 4.25]; for (var i = 0; i < 500; i++) { var h = i / 100, k = 0; while (k < 3 && h >= at[k + 1]) k++; var f = Math.max(0, Math.min(1, (h - at[k]) / (at[k + 1] - at[k]))), c = [0, 1, 2].map(function (j) { return Math.round(DEPTH[k][1][j] + (DEPTH[k + 1][1][j] - DEPTH[k][1][j]) * f); }); lut[i] = (c[2] << 16 | c[1] << 8 | c[0]) >>> 0; }
@@ -520,7 +520,8 @@
     var m = D.sim; cv = el('canvas', { width: m.cols * SC, height: m.rows * SC }); cx = cv.getContext('2d'); img = cx.createImageData(cv.width, cv.height); px = new Uint32Array(img.data.buffer); grid = new Float32Array(m.rows * m.cols); damp = new Float32Array(m.rows * m.cols);
     paint();
     kern = []; for (var i = 0; i < SC; i++) { var t = (i + 0.5) / SC - 0.5; kern.push([0.5 * (0.5 - t) * (0.5 - t), 0.75 - t * t, 0.5 * (0.5 + t) * (0.5 + t)]); }
-    map.addSource('water', { type: 'canvas', canvas: cv, coordinates: m.corners, animate: false }); map.addLayer({ id: 'water', type: 'raster', source: 'water', layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 0 } }, 'riverfill');
+    map.addSource('water', { type: 'canvas', canvas: cv, coordinates: m.corners, animate: false }); map.addSource('split', { type: 'geojson', data: NONE }); map.addLayer({ id: 'split', type: 'circle', source: 'split' }, 'riverfill');      // an empty layer: it lets the 3D map keep the ground below the water
+    map.addLayer({ id: 'water', type: 'raster', source: 'water', layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 0 } }, 'riverfill');
     flowing = FlowLines(map, D.sim, D.net);
   }
   function draw() {
@@ -537,8 +538,16 @@
       }
     }
     // the 3D ground keeps old pictures unless told to drop them
-    cx.putImageData(img, 0, 0); var s = map.getSource('water'), tm = map.terrain && (map.terrain.tileManager || map.terrain.sourceCache); s.play(); if (tm && tm.freeRtt) tm.freeRtt(); map.triggerRepaint(); clearTimeout(draw.t); draw.t = setTimeout(function () { s.pause(); }, 400); var fr = m.frames[moment()]; if (fr !== draw.f) { draw.f = fr; flowing.set(m.cells, fr.d, fr.uv, fr.drain); } stats();
+    cx.putImageData(img, 0, 0); upload(); var fr = m.frames[moment()]; if (fr !== draw.f) { draw.f = fr; flowing.set(m.cells, fr.d, fr.uv, fr.drain); } stats();
   }
+  /* sends the picture to the graphics card once; on the 3D ground only the water and what lies on it is drawn again, the ground below is kept */
+  function upload() {
+    var s = map.getSource('water'), tm = map.terrain && (map.terrain.tileManager || map.terrain.sourceCache), q = map.painter && map.painter.renderToTexture, at = q && q._stacks ? q._stacks.findIndex(function (l) { return l.indexOf('water') >= 0; }) : -1; s.play();
+    if (tm && at > 0 && tm._tiles) Object.keys(tm._tiles).forEach(function (k) { var t = tm._tiles[k]; if (t.rtt && t.rtt.length > at) t.rtt.length = at; }); else if (tm && tm.freeRtt) tm.freeRtt();
+    if (!upload.on) { upload.on = true; map.once('render', function () { upload.on = false; s.pause(); }); } map.triggerRepaint();
+  }
+  /* MapLibre draws the 3D ground at twice the screen's sharpness; on screens that are already sharp enough once is enough */
+  function lighten() { var t = map.terrain, q = map.painter && map.painter.renderToTexture; if (t && q && q.pool && q.pool._objects && !q.pool._objects.length && q.pool._tileSize === t.tileManager.tileSize * t.qualityFactor) { t.qualityFactor = 1; q.pool._tileSize = t.tileManager.tileSize; q.pool._size = 60; } }
   function moment() {              // the frame with speeds nearest to the time shown; in Maximum view, the time of most flooding
     var m = S.sim, i = Math.min(Math.floor(S.t), m.frames.length - 1); if (S.view === 'max') i = m.frames.reduce(function (b, f, j) { return f.uv && f.area > m.frames[b].area ? j : b; }, 0); while (i > 0 && !m.frames[i].uv) i--; return i;
   }
@@ -560,7 +569,7 @@
     worker.onmessage = function (e) {
       var d = e.data;
       if (d.type === 'start') { S.sim = { s: s, cells: d.cells, total: d.frames, every: d.every, frames: [] }; S.view = 'now'; press(); $('scrub').max = d.frames - 1; $('tEnd').textContent = hm((d.frames - 1) * d.every); grid.fill(0); refresh(); if (S.goto) { fly(S.goto, 16); S.goto = null; } else home(); }
-      else if (d.type === 'frame') { S.sim.frames.push(d); S.t = S.sim.frames.length - 1; step(d); if (S.sim.frames.length % 2) { draw(); chart(); stats(); } }
+      else if (d.type === 'frame') { S.sim.frames.push(d); S.t = S.sim.frames.length - 1; step(d); if (performance.now() - (draw.last || 0) > 300) { draw(); chart(); draw.last = performance.now(); } }
       else if (d.type === 'done') { S.sim.max = d.max; S.sim.buildings = d.buildings; S.sim.error = d.error; end(); refresh(); chart(); S.t = 0; if (S.tab === 'flood') { panel(); play(); if (innerWidth < 861) requestAnimationFrame(home); } markWet(); }
       else { end(); pop(map.getCenter(), el('b', {}, 'The simulation could not start.'), el('div', {}, 'Reload the page and try again. If it still fails, use a recent version of Chrome, Edge or Firefox.')); }
     };
@@ -582,7 +591,7 @@
   function stop() { S.playing = false; button(); }
   function play() {
     if (!S.sim || !S.sim.max) return; if (S.t >= S.sim.total - 1.01) S.t = 0; S.view = 'now'; press(); S.playing = true; button(); var last = performance.now(), per = Math.max(110, 14000 / S.sim.total);
-    (function tick(now) { if (!S.playing || S.tab !== 'flood') { stop(); return; } var dt = (now || last) - last; if (dt > 45) { S.t = Math.min(S.sim.total - 1, S.t + dt / per); last = now; draw(); if (S.t >= S.sim.total - 1) { stop(); return; } } requestAnimationFrame(tick); })();
+    (function tick(now) { if (!S.playing || S.tab !== 'flood') { stop(); return; } var dt = (now || last) - last; if (dt > 80) { S.t = Math.min(S.sim.total - 1, S.t + dt / per); last = now; draw(); if (S.t >= S.sim.total - 1) { stop(); return; } } requestAnimationFrame(tick); })();
   }
   function press() { $('vNow').setAttribute('aria-pressed', S.view === 'now'); $('vMax').setAttribute('aria-pressed', S.view === 'max'); }
   function cellAt(lngLat) {                          // map position to grid cell, by the same corner stretch the picture uses
