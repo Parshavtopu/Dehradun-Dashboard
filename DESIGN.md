@@ -51,6 +51,7 @@ Outfit for English, thin and large for key figures, with Noto Sans behind it for
 
 ## Hindi
 The button next to the theme switch changes the first page, the dashboard and the ward summary (`js/lang.js`). Pages are written in English and `js/hindi.js` holds the Hindi, so a new English text needs a line there. Place names stay as the source writes them. Figures keep the digits 0 to 9. Data sources and HEC-RAS steps are in English.
+- The three pages with Hindi ask browsers not to translate them (`translate="no"`). A browser's own translator and `js/lang.js` undo each other without end and freeze the page; if a translator works anyway, `js/lang.js` stops until the language button is pressed.
 
 ## Motion
 The first page plays a film of the site's own 2-year simulation (`tools/start_film.js`). While the flood is computed, the percentage is the share of storm time steps done. The bar in the flood player fills like water and shows the share of storm time.
