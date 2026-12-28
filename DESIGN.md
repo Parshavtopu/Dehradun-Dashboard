@@ -36,9 +36,10 @@ Data scales go from light to dark so they read in greyscale and with colour-blin
 Outfit for English, thin and large for key figures, with Noto Sans behind it for Hindi. Decimals are drawn lighter than the whole number. Areas are in km².
 
 ## Layout
-- Laptop: sections across the top, cards at the left, the map across the rest with its title and two chips on it, the key strip at the bottom. The layer panel opens at the right from the layers button.
+- Laptop: sections across the top, cards at the left, the map across the rest with its title and two chips on it, the map key in the lower right corner. The layer panel opens at the right from the layers button.
 - The cards scroll in a dark groove with a blue handle. Back to top appears after scrolling.
-- An active layer has its own transparency slider. Surfaces start at 30%, overlays at 0%.
+- A row in the layer panel shows only the layer and its switch. Its name opens the details: what it shows, its source and its transparency slider. One layer is open at a time. Surfaces start at 30%, overlays at 0%.
+- The map key lists the classes of the surface with their area, then the overlays that are on. On a phone it starts closed, as a small colour strip.
 - Markers are plain dots without numbers. The name shows on hover or keyboard focus, and a click opens a card beside the dot with all figures.
 - Every point, drain and ward also opens a card. The arrow in the card opens the record in the left cards.
 - Map tools at the top right: layers, measure, north, full screen, map image. Zoom sits at the lower left.
@@ -48,4 +49,4 @@ Outfit for English, thin and large for key figures, with Noto Sans behind it for
 ## Motion
 The first page plays a film of the site's own 2-year simulation (`tools/start_film.js`). While the flood is computed, the percentage is the share of storm time steps done. The bar in the flood player fills like water and shows the share of storm time.
 
-Elsewhere, only answers to an action: flying to a place, playing the flood, moving between tutorial steps. Flow lines in the flood simulation move all the time, because the movement is the data: white `#ffffff` for surface water, green `#5dffdc` for storm drains. Respects "reduce motion" (flow lines become still streaks).
+Elsewhere, only answers to an action: flying to a place, playing the flood, moving between tutorial steps. Flow lines in the flood simulation move all the time, because the movement is the data: white `#ffffff` for surface water, green `#5dffdc` for storm drains, few and see-through so the water depth stays readable. Rain and faint clouds (`js/rain.js`) follow one number, the storm's rainfall in mm/h at the time shown; they stop when the rain stops, although water is still draining. They can be switched off in the layer panel and are not part of the downloaded map image. Respects "reduce motion" (flow lines and rain become still).
