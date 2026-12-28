@@ -7,22 +7,34 @@
     var stamp = 1, live = [], here = [], dots = [], drops = [], lines = null, near = [], flow = null, on = false, moving = false, raf = 0, last = 0, calm = matchMedia('(prefers-reduced-motion: reduce)');
     cv.className = 'flowlines'; cv.setAttribute('aria-hidden', 'true'); map.getCanvas().after(cv);
     var M = maplibregl.MercatorCoordinate, q = sim.corners.map(function (c) { var m = M.fromLngLat(c); return [m.x, m.y]; });
+    /* Finding a screen place on the 3D ground is slow, so it is done for every 8th cell and blended in between. Close up,
+       the cells on screen are then placed exactly. */
+    var B = 8, LW = Math.ceil(W / B) + 1, LN = LW * (Math.ceil(H / B) + 1), lx = new Float32Array(LN), ly = new Float32Array(LN), got = new Uint32Array(LN), rx = 0, ry = 0, exact = false, fresh = false;
+    function place(c, r) { var u = c / W, v = r / H, at = [0, 1].map(function (j) { return q[0][j] * (1 - u) * (1 - v) + q[1][j] * u * (1 - v) + q[2][j] * u * v + q[3][j] * (1 - u) * v; }); return map.project(new M(at[0], at[1]).toLngLat()); }
+    function rough(c, r) {
+      var a = Math.floor(c / B), b = Math.floor(r / B), f = c / B - a, g = r / B - b, k = b * LW + a, n, m; if (a < 0 || b < 0 || a > LW - 2 || k + LW + 1 >= LN) { n = place(c, r); rx = n.x; ry = n.y; return; }
+      for (n = 0; n < 4; n++) { m = k + (n & 1) + (n > 1 ? LW : 0); if (got[m] !== stamp) { got[m] = stamp; var p = place((a + (n & 1)) * B, (b + (n >> 1)) * B); lx[m] = p.x; ly[m] = p.y; } }
+      rx = (lx[k] * (1 - f) + lx[k + 1] * f) * (1 - g) + (lx[k + LW] * (1 - f) + lx[k + LW + 1] * f) * g; ry = (ly[k] * (1 - f) + ly[k + 1] * f) * (1 - g) + (ly[k + LW] * (1 - f) + ly[k + LW + 1] * f) * g;
+    }
     function spot(i) {                               // screen place of a cell centre, kept until the camera moves
-      if (seen[i] === stamp) return; seen[i] = stamp;
-      var u = (i % W + 0.5) / W, v = (Math.floor(i / W) + 0.5) / H, at = [0, 1].map(function (j) { return q[0][j] * (1 - u) * (1 - v) + q[1][j] * u * (1 - v) + q[2][j] * u * v + q[3][j] * (1 - u) * v; }), p = map.project(new M(at[0], at[1]).toLngLat()); sx[i] = p.x; sy[i] = p.y;
+      if (seen[i] === stamp) return; seen[i] = stamp; var c = i % W + 0.5, r = Math.floor(i / W) + 0.5;
+      if (exact) { var p = place(c, r); sx[i] = p.x; sy[i] = p.y; } else { rough(c, r); sx[i] = rx; sy[i] = ry; }
+    }
+    function cell(ll) {                              // longitude and latitude to column and row
+      var m = M.fromLngLat(ll), u = 0.5, v = 0.5, k, j, f, a, b, d; for (k = 0; k < 6; k++) { f = []; a = []; b = []; for (j = 0; j < 2; j++) { f[j] = (j ? m.y : m.x) - (q[0][j] * (1 - u) * (1 - v) + q[1][j] * u * (1 - v) + q[2][j] * u * v + q[3][j] * (1 - u) * v); a[j] = (q[1][j] - q[0][j]) * (1 - v) + (q[2][j] - q[3][j]) * v; b[j] = (q[3][j] - q[0][j]) * (1 - u) + (q[2][j] - q[1][j]) * u; } d = a[0] * b[1] - a[1] * b[0]; u += (f[0] * b[1] - f[1] * b[0]) / d; v += (a[0] * f[1] - a[1] * f[0]) / d; } return [u * W, v * H];
     }
     function mix(a, i, f, g) { return (a[i] * (1 - f) + a[i + 1] * f) * (1 - g) + (a[i + W] * (1 - f) + a[i + W + 1] * f) * g; }
     function size() { var c = map.getCanvas(), k = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight; if (cv.width !== Math.round(w * k) || cv.height !== Math.round(h * k)) { cv.width = Math.round(w * k); cv.height = Math.round(h * k); cv.style.width = w + 'px'; cv.style.height = h + 'px'; } cx.setTransform(k, 0, 0, k, 0, 0); cv.w = w; cv.h = h; }
     function inside(x, y, m) { return x > -m && y > -m && x < cv.w + m && y < cv.h + m; }
     function prepare() {                             // drain lines: which line carries on from which, and the drain link under each point
       var link = {}, i; for (i = 0; i < net.links.length; i += 3) link[net.links[i]] = i / 3;
-      lines = net.lines.map(function (l) { var prev = -1; return { p: l[0], k: l[1].map(function (c) { if (c in link) prev = link[c]; return prev; }) }; });
+      lines = net.lines.map(function (l) { var prev = -1; return { p: l[0], g: l[0].map(cell), k: l[1].map(function (c) { if (c in link) prev = link[c]; return prev; }) }; });
       lines.forEach(function (a) { var e = a.p[a.p.length - 1], best = 6e-5; a.next = -1; lines.forEach(function (b, j) { var d = Math.hypot(b.p[0][0] - e[0], b.p[0][1] - e[1]); if (b !== a && d < best) { best = d; a.next = j; } }); });
     }
     function look() {                                // what is on screen now
-      size(); here = live.filter(function (i) { spot(i); return inside(sx[i], sy[i], 30); });
+      size(); exact = map.getZoom() > 14.6; here = live.filter(function (i) { if (exact && seen[i] !== stamp) { rough(i % W + 0.5, Math.floor(i / W) + 0.5); if (!inside(rx, ry, 150)) return false; } spot(i); return inside(sx[i], sy[i], 30); });
       near = []; if (flow) { if (!lines) prepare(); lines.forEach(function (l) {
-        if (l.stamp !== stamp) { l.stamp = stamp; l.s = l.p.map(function (c) { var p = map.project(c); return [p.x, p.y]; }); l.len = l.s.slice(1).map(function (b, i) { return Math.hypot(b[0] - l.s[i][0], b[1] - l.s[i][1]); }); l.all = l.len.reduce(function (t, x) { return t + x; }, 0); l.in = l.s.some(function (p) { return inside(p[0], p[1], 20); }); }
+        if (l.stamp !== stamp) { l.stamp = stamp; l.s = l.g.map(function (c) { rough(c[0], c[1]); return [rx, ry]; }); if (exact && l.s.some(function (p) { return inside(p[0], p[1], 150); })) l.s = l.p.map(function (c) { var p = map.project(c); return [p.x, p.y]; }); l.len = l.s.slice(1).map(function (b, i) { return Math.hypot(b[0] - l.s[i][0], b[1] - l.s[i][1]); }); l.all = l.len.reduce(function (t, x) { return t + x; }, 0); l.in = l.s.some(function (p) { return inside(p[0], p[1], 20); }); }
         if (l.in && l.k.some(function (k) { return k >= 0 && flow[0][k] > 0.002; })) near.push(l); }); }
     }
     function step(dt) {
@@ -55,11 +67,11 @@
       if (!on) return; raf = requestAnimationFrame(tick); if (moving || now - last < 30) return; var dt = Math.min(0.06, (now - last) / 1000); last = now;
       cx.globalCompositeOperation = 'destination-out'; cx.fillStyle = 'rgba(0,0,0,' + Math.min(0.5, dt * 3.4).toFixed(3) + ')'; cx.fillRect(0, 0, cv.w, cv.h); cx.globalCompositeOperation = 'source-over'; step(dt);
     }
-    function settle() { moving = false; stamp++; dots = []; drops = []; if (!on) return; wipe(); look(); if (calm.matches) still(); }
+    function settle() { moving = false; fresh = false; stamp++; dots = []; drops = []; if (!on) return; wipe(); look(); if (calm.matches) still(); }
     map.on('movestart', function () { moving = true; cx.clearRect(0, 0, cv.w || 0, cv.h || 0); }); map.on('moveend', settle); map.on('resize', settle);
-    map.on('idle', function () { if (on && !moving) { stamp++; look(); } });      // finer ground may have loaded
+    map.on('sourcedata', function (e) { if (e.sourceId === 'dem' && e.tile) fresh = true; }); map.on('idle', function () { if (on && !moving && fresh) { fresh = false; stamp++; look(); } });      // finer ground has loaded
     return {
-      canvas: cv,
+      canvas: cv, look: function () { stamp++; look(); }, check: function () { var w = 0; stamp++; exact = false; live.forEach(function (i) { spot(i); var p = place(i % W + 0.5, Math.floor(i / W) + 0.5); if (inside(p.x, p.y, 0)) w = Math.max(w, Math.hypot(p.x - sx[i], p.y - sy[i])); }); stamp++; look(); return w; },      // the last two are for tests
       /* cells: grid index of each city cell; d: depth in mm; uv: packed speed; drain: [flow m3/s, speed m/s] of every link */
       set: function (cells, d, uv, drain) {
         U.fill(0); V.fill(0); wet.fill(0); live = []; var un = function (b) { return (b < 0 ? -6 : 6) * Math.pow(b / 127, 2); };
