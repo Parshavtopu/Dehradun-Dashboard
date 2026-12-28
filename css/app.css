@@ -4,6 +4,8 @@
 @font-face { font-family: "Outfit"; font-weight: 400; font-display: swap; src: url(../vendor/fonts/outfit-latin-400-normal.woff2) format("woff2"); }
 @font-face { font-family: "Outfit"; font-weight: 500 700; font-display: swap; src: url(../vendor/fonts/outfit-latin-500-normal.woff2) format("woff2"); }
 @font-face { font-family: "Noto Sans"; font-weight: 400; font-display: swap; src: url(../vendor/fonts/noto-sans-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Noto Sans Devanagari"; font-weight: 100 400; font-display: swap; src: url(../vendor/fonts/noto-sans-devanagari-devanagari-400-normal.woff2) format("woff2"); unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+@font-face { font-family: "Noto Sans Devanagari"; font-weight: 500 700; font-display: swap; src: url(../vendor/fonts/noto-sans-devanagari-devanagari-600-normal.woff2) format("woff2"); unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+25CC, U+A8E0-A8FF; }
 :root {
   --ground: #f7f8fa; --surface: #ffffff; --sunk: #f1f4f8; --line: #cdd5df; --ink: #131a26; --soft: #4c586a; --dim: #69768a;
   --brand: #1a5fb4; --brand-ink: #ffffff; --brand-wash: #dfeaf8; --pick: #131a26; --pick-ink: #ffffff; --warn: #7a4300; --warn-wash: #fdf0db;
@@ -265,3 +267,9 @@ summary.maplibregl-ctrl-attrib-button { min-height: 0; padding: 0; background-re
   .film { top: 60px; width: 174vw; right: -10vw; }
 }
 .dark .app.flood :is(.player, .progress, .legend, .pill, .mapchip) { background: rgb(24 24 25 / .93); }
+
+/* language: the button names the other language; Hindi letters hang from a line, so they are never pulled together */
+.lang { white-space: nowrap; } .lang .short { display: none; } .top .btn.lang { font-size: .875rem; }
+html:lang(hi) :is(h1, h2, b, dd, small, .kpi dd, .headline > b) { letter-spacing: normal; } html:lang(hi) .say h1 { line-height: 1.24; margin-bottom: 10px; } html:lang(hi) :is(dd, b) > small { margin-left: .18em; }
+@media (max-width: 860px) { .lang .short { display: inline; } .lang .full { display: none; } .top .btn.lang, .hero header .btn.lang, .wbar .btn.lang { width: 44px; padding: 0; } .top { padding: 0 10px 0 14px; } .top .right, .hero header .right { gap: 4px; } .top .brand { min-width: 0; gap: 9px; } .top .brand b, .hero header .brand b { font-size: .875rem; line-height: 1.2; white-space: normal; } }
+.card-pop.maplibregl-popup { z-index: 3; }      /* a card lies over the scale and the coordinates */

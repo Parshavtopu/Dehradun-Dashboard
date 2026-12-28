@@ -5,11 +5,13 @@
   var $ = function (id) { return document.getElementById(id); }, still = matchMedia('(prefers-reduced-motion: reduce)').matches, V = (document.currentScript.src.match(/\?.*/) || [''])[0];
   try { $('saved').textContent = (JSON.parse(localStorage.getItem('ddn.list')) || []).length; } catch (e) { /* private window */ }
 
+  document.addEventListener('lang', function () { location.reload(); });      // the title is typed again in the other language
+  var parts = function (w) { return window.Intl && Intl.Segmenter ? Array.from(new Intl.Segmenter('hi').segment(w), function (x) { return x.segment; }) : [w]; };      // Hindi letters stay joined
   var h = $('title'), stop = document.createElement('i'); stop.className = 'stop'; stop.setAttribute('aria-hidden', 'true');
   if (still) h.append(stop);
   else {
     h.setAttribute('aria-label', h.textContent); var letters = [], walk = document.createTreeWalker(h, NodeFilter.SHOW_TEXT), n, texts = []; while ((n = walk.nextNode())) texts.push(n);
-    texts.forEach(function (t) { var f = document.createDocumentFragment(); t.data.split(/( )/).forEach(function (w) { if (w === ' ') { f.append(' '); return; } if (!w) return; var word = document.createElement('i'); word.style.cssText = 'font-style:normal;white-space:nowrap'; w.split('').forEach(function (c) { var s = document.createElement('i'); s.style.fontStyle = 'normal'; s.className = 'off'; s.textContent = c; word.append(s); letters.push(s); }); f.append(word); }); t.replaceWith(f); });
+    texts.forEach(function (t) { var f = document.createDocumentFragment(); t.data.split(/( )/).forEach(function (w) { if (w === ' ') { f.append(' '); return; } if (!w) return; var word = document.createElement('i'); word.style.cssText = 'font-style:normal;white-space:nowrap'; (/^[ -~]*$/.test(w) ? w.split('') : parts(w)).forEach(function (c) { var s = document.createElement('i'); s.style.fontStyle = 'normal'; s.className = 'off'; s.textContent = c; word.append(s); letters.push(s); }); f.append(word); }); t.replaceWith(f); });
     var i = 0; setTimeout(function next() { if (i < letters.length) { letters[i].className = ''; letters[i].after(stop); i++; setTimeout(next, 46); } }, 350);
   }
 

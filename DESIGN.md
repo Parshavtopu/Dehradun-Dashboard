@@ -46,6 +46,12 @@ Outfit for English, thin and large for key figures, with Noto Sans behind it for
 - Outside the city the ground is a grey satellite relief, so that colour marks the city. The map has straight edges with no fade, and it cannot be moved past its background tiles (`tools/landscape.py`, `tools/terrain_tiles.py`).
 - Phone: map on top, cards below, tabs along the bottom edge.
 
+## Ward summary
+`ward.html#77` is one A4 page for one ward, opened from the ward card. The paper is white in both looks. The map takes the largest size that leaves room for the lists. Figures come from the layer files; flood depth and low ground per ward are made by `tools/ward_figures.py`. Sources and limits are printed at the foot.
+
+## Hindi
+The button next to the theme switch changes the first page, the dashboard and the ward summary (`js/lang.js`). Pages are written in English and `js/hindi.js` holds the Hindi, so a new English text needs a line there. Place names stay as the source writes them. Figures keep the digits 0 to 9. Data sources and HEC-RAS steps are in English.
+
 ## Motion
 The first page plays a film of the site's own 2-year simulation (`tools/start_film.js`). While the flood is computed, the percentage is the share of storm time steps done. The bar in the flood player fills like water and shows the share of storm time.
 
