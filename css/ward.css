@@ -1,0 +1,21 @@
+/* One ward on one A4 page. The paper is white in both looks, because it is printed. Sizes are in mm and pt. */
+.wbar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 12px; padding: 10px 20px; background: var(--ground); border-bottom: 1px solid var(--edge); }
+.wbar .right { margin-left: auto; display: flex; gap: 8px; align-items: center; } .wbar label { display: flex; align-items: center; gap: 10px; color: var(--soft); }
+.wbar select { min-height: 44px; max-width: 46vw; padding: 8px 14px; border: 1px solid var(--edge); border-radius: var(--radius); background: var(--surface); color: var(--ink); }
+.wardpage main { padding: 24px 12px 48px; overflow-x: auto; }
+.paper { width: 210mm; height: 297mm; margin: 0 auto; padding: 12mm 13mm 10mm; display: flex; flex-direction: column; overflow: hidden; background: #fff; color: #131a26; box-shadow: 0 8px 40px rgb(19 26 38 / .18); font-size: 8.6pt; line-height: 1.38; color-scheme: light; }
+.paper p, .paper h1, .paper h2 { margin: 0; }
+.wh { display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; } .wh p { color: #4c586a; } .wh h1 { font-weight: 300; font-size: 25pt; line-height: 1.12; letter-spacing: -.01em; } .wh div:last-child { text-align: right; flex: none; } .wh b { font-weight: 500; color: #131a26; }
+.wtop { display: grid; grid-template-columns: 118mm minmax(0, 1fr); gap: 6mm; margin-top: 4.5mm; }
+.wmap { position: relative; } .wmap svg { display: block; width: 118mm; border-radius: 3mm; background: #f1f4f8; } .wmap text { font: 500 2.7px "Outfit", "Noto Sans", "Noto Sans Devanagari", sans-serif; fill: #131a26; stroke: #fff; stroke-width: .7px; paint-order: stroke; stroke-linejoin: round; } .wmap text.nb { fill: #69768a; font-weight: 400; font-size: 2.4px; } .wmap text.sc { font-size: 2.4px; }
+.wkey { display: flex; flex-wrap: wrap; gap: .6mm 3.6mm; margin-top: 1.8mm; font-size: 7.4pt; color: #4c586a; } .wkey span { display: inline-flex; align-items: center; gap: 1.3mm; } .wkey i { width: 2.6mm; height: 2.6mm; border-radius: 50%; } .wkey i.sq { border-radius: .5mm; } .wkey i.ln { height: .6mm; width: 4mm; border-radius: 0; } .wkey i.ol { border: .4mm solid; border-radius: .5mm; background: none !important; }
+.paper h2 { font-size: 10pt; font-weight: 500; padding-bottom: 1mm; } .paper h2 small { font-size: 7.6pt; font-weight: 400; color: #4c586a; margin-left: 1.5mm; }
+.paper table { width: 100%; min-width: 0; font-size: inherit; border-collapse: collapse; } .paper th, .paper td { padding: .72mm 0; white-space: normal; border-top: .2mm solid #d8dee6; text-align: left; font-weight: 400; vertical-align: baseline; background: none; min-width: 0; width: auto; max-width: none; } .paper td { text-align: right; white-space: nowrap; padding-left: 3mm; font-variant-numeric: tabular-nums; } .paper thead th { color: #4c586a; font-size: 7.6pt; } .paper thead th + th { text-align: right; } .paper td small { color: #4c586a; font-size: 7.4pt; }
+.wfig th { padding-top: 1.12mm; padding-bottom: 1.12mm; } .wfig td { font-weight: 500; } .wfig tr:last-child > * { border-bottom: 0; }
+.wflood { margin-top: 4mm; } .wflood td, .wflood thead th + th { width: 24%; }
+.wlow { columns: 2; column-gap: 8mm; margin-top: 4mm; } .wlow section { break-inside: avoid; margin-bottom: 3.6mm; } .wlow section.long { break-inside: auto; } .wlow tr { break-inside: avoid; }
+.wnote { margin-top: auto; padding-top: 2mm; border-top: .2mm solid #d8dee6; font-size: 6.9pt; line-height: 1.42; color: #4c586a; }
+.paper.tight { font-size: 7.7pt; line-height: 1.28; } .paper.tight .wlow :is(th, td) { padding-top: .4mm; padding-bottom: .4mm; } .paper.tight .wfig th { padding-top: .7mm; padding-bottom: .7mm; } .paper.tight .wlow section { margin-bottom: 2.4mm; } .paper.tight .wnote { font-size: 6.5pt; }
+@media (max-width: 860px) { .wbar { flex-wrap: wrap; padding: 8px 12px; } .wbar label span { display: none; } .wbar select { max-width: 40vw; } .wardpage main { padding: 12px 0 32px; } .paper { zoom: var(--fit, 1); margin: 0 auto; } }
+@page { size: A4; margin: 0; }
+@media print { .wbar { display: none; } .wardpage, .wardpage main { background: #fff; padding: 0; margin: 0; overflow: visible; } .paper { box-shadow: none; zoom: 1; margin: 0; height: 296.5mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; } }

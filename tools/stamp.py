@@ -12,7 +12,7 @@ text = ('.js', '.css', '.json', '.geojson', '.csv')
 for f in sorted(os.path.relpath(p, ROOT).replace(os.sep, '/') for d in ('css', 'js', 'layers') for p in glob.glob(os.path.join(ROOT, d, '*')) if os.path.isfile(p)):
     b = open(os.path.join(ROOT, f), 'rb').read(); h.update(f.encode() + b'\0' + (b.replace(b'\r\n', b'\n') if f.endswith(text) else b) + b'\0')
 v = h.hexdigest()[:8]
-for n in ('index', 'dashboard', 'sources', 'hecras'):
+for n in ('index', 'dashboard', 'sources', 'hecras', 'ward'):
     p = os.path.join(ROOT, n + '.html'); s = open(p, encoding='utf-8', newline='').read()
     open(p, 'w', encoding='utf-8', newline='').write(re.sub(r'((?:href|src)="(?:css|js)/[\w.-]+\.(?:css|js))(?:\?v=\w+)?"', r'\1?v=' + v + '"', s))
 print('Version', v)
